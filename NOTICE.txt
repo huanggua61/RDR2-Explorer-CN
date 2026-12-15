@@ -1,4 +1,4 @@
-RDR2 Explorer CN — independent fan-made, offline story-mode utility. Not affiliated with Rockstar Games or the author of RDR2 Progress Map. No code or images from RDR2 Progress Map are included. Compatibility reference: https://github.com/mcallist3r/RDR2-Progress-Map
+﻿RDR2 Explorer CN — independent fan-made, offline story-mode utility. Not affiliated with Rockstar Games or the author of RDR2 Progress Map. No code or images from RDR2 Progress Map are included. Compatibility reference: https://github.com/mcallist3r/RDR2-Progress-Map
 Coordinates and point data:
 https://github.com/jeanropke/RDOMap (singleplayer.json @ 045696f81869cd6d7098915858e45b3298fd5bba, plants.json and fasttravels.json)
 Road and railway geometry:
@@ -78,3 +78,8 @@ https://gamenavi.net/red-dead-redemption-2/guides/legendary-fish/
 https://rdr2.mgame.gg/guides/treasure-maps
 https://progressbar.gg/rdr2/guides/dinosaur-bones/
 https://schwobygames.com/RDR2/exotics.html
+
+Version 1.4 reference material (script names, event locations and native signatures)
+https://github.com/alloc8or/rdr3-nativedb-data
+https://github.com/JayKoZa/RDR2-Decompiled-Scripts/tree/master/script_rel
+https://rdr2progress.com/compendium/cigarette-cards

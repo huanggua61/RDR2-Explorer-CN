@@ -13,12 +13,28 @@ if os.name=='nt':
         SOURCES += [(name,default_local/path.parent.name/path.name) for name,path in SOURCES]
 LOCK = threading.Lock()
 STORE = ROOT/'progress'
-if not STORE.exists():
-    for sibling in ['ExplorerCN-1.2','ExplorerCN-Lite','ExplorerCN']:
+
+def migrate_progress():
+    # Upgrade once. Copy only recognized, validated data, keeping prior versions untouched.
+    if STORE.exists():return
+    import tempfile
+    for sibling in ['ExplorerCN-1.3','ExplorerCN-1.2','ExplorerCN-Lite','ExplorerCN']:
         candidate=ROOT.parent/sibling
-        if (candidate/'server.py').is_file() and (candidate/'progress').is_dir():
-            STORE=candidate/'progress'
-            break
+        old=candidate/'progress'
+        if not (candidate/'server.py').is_file() or not old.is_dir():continue
+        files={}
+        for name in ['settings.json']+['slot-%d.json'%i for i in range(1,6)]:
+            path=old/name
+            if not path.is_file():continue
+            raw=path.read_bytes()
+            data=json.loads(raw)
+            (settings if name=='settings.json' else validate)(data)
+            files[name]=raw
+        if not files:continue
+        temp=Path(tempfile.mkdtemp(prefix='upgrade-',dir=ROOT))
+        for name,raw in files.items():(temp/name).write_bytes(raw)
+        temp.rename(STORE)
+        return
 
 def setup():
     folders=[]
@@ -44,7 +60,7 @@ def setup():
         tracker=exists('RDR2MapTracker.asi')
         net=exists('ScriptHookRDRNetAPI.dll') and any(base.glob('ScriptHook*Net*.asi'))
         script=exists('scripts/ExplorerCN.cs')
-        return dict(found=True,hook=hook,loader=loader,tracker=tracker,net=net,script=script,sync=exists('scripts/ExplorerSync.cs'))
+        return dict(found=True,hook=hook,loader=loader,tracker=tracker,net=net,script=script,sync=exists('scripts/ExplorerSync.cs'),eventScript=exists('scripts/ExplorerEvents.cs'))
     return dict(found=False)
 
 def live(sources=None):
@@ -82,11 +98,13 @@ EVENT_KEYS=set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '1
 def validate(d):
     if not isinstance(d,dict) or type(d.get('v'))!=int or not isinstance(d.get('done'),list) or not isinstance(d.get('notes'),dict):
         raise ValueError()
+    blocks=d.get('eventCutoffs',{})
+    if type(blocks)!=dict or any(k not in EVENT_KEYS or type(v)!=int or not 0<=v<10**15 for k,v in blocks.items()):raise ValueError()
     records=d.get('events',{})
     if not isinstance(records,dict):raise ValueError()
     for key,rec in records.items():
         if key not in EVENT_KEYS or not isinstance(rec,dict) or set(rec)!={'state','note'}:raise ValueError()
-        if type(rec['state'])!=int or rec['state'] not in (0,1,2) or type(rec['note'])!=str or len(rec['note'])>120:raise ValueError()
+        if type(rec['state'])!=int or rec['state'] not in (0,1,2,3,4) or type(rec['note'])!=str or len(rec['note'])>120:raise ValueError()
     def valid(s):return isinstance(s,str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',s)
     if not isinstance(d.get('ignored',[]),list) or not all(map(valid,d.get('ignored',[]))):raise ValueError()
     if not all(map(valid,d['done'])) or not all(valid(k) and type(v)==str and len(v)<=120 for k,v in d['notes'].items()):
@@ -105,7 +123,10 @@ def settings(d):
     if d.get('goal') is not None and (type(d['goal'])!=str or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',d['goal'])):raise ValueError()
     if 'ev' in d:
         ev=d['ev']
-        if type(ev)!=dict or set(ev)!={'on','safe','only','view','alert','group','ch'}:raise ValueError()
+        if type(ev)!=dict or set(ev)-{'bind','since','hideSeen'}!={'on','safe','only','view','alert','group','ch'}:raise ValueError()
+        if type(ev.get('bind',0))!=int or ev.get('bind',0) not in range(6):raise ValueError()
+        if type(ev.get('since',0))!=int or not 0<=ev.get('since',0)<10**15:raise ValueError()
+        if type(ev.get('hideSeen',False))!=bool:raise ValueError()
         if any(type(ev[key])!=bool for key in ('on','safe','only','view')):raise ValueError()
         if any(type(ev[key])!=int or ev[key] not in allowed for key,allowed in [('ch',range(8)),('group',range(-1,5)),('alert',(0,80,150,250))]):raise ValueError()
     return {key:d.get(key) for key in 'slot cx cy z shown filter range rate fold follow details showTowns goal autoSlot at'.split()} | ({'ev':d['ev']} if 'ev' in d else {})
@@ -156,6 +177,39 @@ def collected():
         except (OSError,ValueError,OverflowError,RecursionError):state='invalid'
     return {'state':state}
 
+
+def event_status():
+    reason='missing'
+    for name,livefile in SOURCES:
+        if name!='Explorer CN':continue
+        path=livefile.with_name('events.json')
+        try:
+            now=time.time()
+            info=path.stat()
+            if not -2<=now-info.st_mtime<=12:
+                reason='stale'
+                continue
+            if not 0<info.st_size<65000:raise ValueError()
+            d=json.loads(path.read_text('utf-8-sig'))
+            if type(d)!=dict or d.get('schema')!=1 or any(type(d.get(k))!=int for k in ('ts','counter','active','errors')):raise ValueError()
+            if not -2000<=now*1000-d['ts']<=12000:
+                reason='stale'
+                continue
+            if d['active'] not in (-1,-2) and str(d['active']) not in EVENT_KEYS:raise ValueError()
+            if type(d.get('flag'))!=bool or not -1<=d['counter']<=120 or d['errors']<0:raise ValueError()
+            if type(d.get('rows'))!=list or len(d['rows'])>len(EVENT_KEYS):raise ValueError()
+            seen=set()
+            for row in d['rows']:
+                if type(row)!=list or len(row)!=4 or not all(type(v)==int for v in row):raise ValueError()
+                key,state,started,at=row
+                if str(key) not in EVENT_KEYS or key in seen or state not in (1,3) or not 0<started<=at<=d['ts']:raise ValueError()
+                seen.add(key)
+            if not live()['live']:return {'state':'waiting'}
+            return dict(state='ok',rows=d['rows'],flag=d['flag'],active=d['active'],counter=d['counter'],errors=d['errors'])
+        except FileNotFoundError:pass
+        except (ValueError,OverflowError,OSError,RecursionError):reason='invalid'
+    return {'state':reason}
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def send(self,data,status=200,fmt='application/json'):
@@ -177,6 +231,7 @@ class Handler(BaseHTTPRequestHandler):
         post=self.command=='POST'
         if not post:
             if self.path in ('/','/Map.html'):return self.send((ROOT/'Map.html').read_bytes(),200,'text/html')
+            if self.path=='/api/events':return self.send(event_status())
             if self.path=='/api/live':return self.send(live())
             if self.path=='/api/collected':return self.send(collected())
             if self.path=='/api/setup':return self.send(setup())
@@ -202,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     validate(d)
                     if current['v']!=d['v']:return self.send({},409)
-                    data={'events':d.get('events',current.get('events',{})),'v':d['v']+1,'done':d['done'],'notes':d['notes'],'ignored':d.get('ignored',current.get('ignored',[]))}
+                    data={'eventCutoffs':d.get('eventCutoffs',current.get('eventCutoffs',{})),'events':d.get('events',current.get('events',{})),'v':d['v']+1,'done':d['done'],'notes':d['notes'],'ignored':d.get('ignored',current.get('ignored',[]))}
                 STORE.mkdir(exist_ok=True)
                 tmp=path.with_suffix('.tmp')
                 tmp.write_text(json.dumps(data,ensure_ascii=False),'utf8')
@@ -220,6 +275,7 @@ def start():
         except OSError:pass
     raise RuntimeError('Ports 8791-8810 busy')
 if __name__=='__main__':
+    migrate_progress()
     server=start()
     url='http://127.0.0.1:%d/' % server.server_port
     print('Explorer CN | Story Mode Only | Ctrl+C to stop\n'+url,flush=True)

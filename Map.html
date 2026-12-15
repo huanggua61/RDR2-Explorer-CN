@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>荒野图志 · RDR2 Explorer CN · 1.3</title><style>
+<title>荒野图志 · RDR2 Explorer CN · 1.4</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7dfc9;color:#2a302d;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;--green:#203c35;--red:#a23a28;--paper:#fffaf0;--gold:#dfbc7b;--edge:rgba(60,51,38,.22);--s:0 3px 14px #39250822}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:0;background:none;border-radius:5px;padding:7px 10px;white-space:nowrap}button:hover,select:hover{background:#74634217}button.on,button.major{background:var(--green);color:white}button.major:hover{background:#345a4d}button:disabled{opacity:.5;cursor:default}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1,h2{font-family:STSong,SimSun,serif}small{font-size:12px;color:#7b7260}b,strong{font-weight:600}input{border:1px solid var(--edge);border-radius:5px;background:#fffdf6;padding:9px;min-width:0}
 body{display:flex;height:100dvh;overflow:hidden}aside{background:#1e332f;color:#fbf5df;width:302px;display:flex;flex-direction:column;z-index:6;box-shadow:2px 0 17px #2d271928}aside header{padding:23px 21px 17px;border-bottom:1px solid #fff2}aside small{color:#b6c1b6}aside button:hover,aside select:hover{background:#fff1}aside select{background:#fff1;font-size:12px;padding:5px}option{color:#212e29;background:var(--paper)}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1}.brand{color:var(--gold);font:11px Georgia;letter-spacing:2.1px}h1{font-size:25px;line-height:1.35;letter-spacing:4px}#track{margin-top:21px}#count{font:600 18px Georgia;color:var(--gold)}.bar{background:#ffffff20;height:4px;margin:9px 0 16px}.bar div{background:var(--gold);height:4px;transition:width .3s}.tabs{display:flex;background:#132722;padding:3px;border-radius:6px}.tabs button{flex:1;font-size:13px}.tabs .on{background:#eddfbf;color:#20322b;font-weight:bold}
@@ -27,7 +27,8 @@ main{flex:1;position:relative;min-width:0;overflow:hidden}canvas{width:100%;heig
 @media(max-height:510px){aside{overflow:auto}#evPane,#cats{flex:none;overflow:visible}aside header{flex:none}#sections{position:sticky;top:0;z-index:2}}
 @media(max-width:900px){.info{max-height:calc(100dvh - 197px)}}
 #pickup{border-left:3px solid #b58a4a;margin-top:10px;padding:7px 10px;background:#dfc49430;font-size:13px}#guideLabel{color:#754b21}#pickup p{margin:4px 0;line-height:1.6}#guideTip{font-weight:600}
-</style><!--
+#evLink{color:var(--gold);font-size:12px;padding:2px 0}#evManual{font-size:13px;background:#d6c39b55;padding:5px 8px}#evList button[data-state="3"] small{color:#f2cc85}#evList button[data-state="1"] small{color:#98ddbf}
+#evPane>.row{margin:6px 0}#evList button{padding:7px 2px}#seenCount{white-space:nowrap}</style><!--
 RDR2 Explorer CN — independent fan-made, offline story-mode utility. Not affiliated with Rockstar Games or the author of RDR2 Progress Map. No code or images from RDR2 Progress Map are included. Compatibility reference: https://github.com/mcallist3r/RDR2-Progress-Map
 Coordinates and point data:
 https://github.com/jeanropke/RDOMap (singleplayer.json @ 045696f81869cd6d7098915858e45b3298fd5bba, plants.json and fasttravels.json)
@@ -100,7 +101,9 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
  <div class="row between"><select id="evCh" aria-label="剧情章节"><option value="0">全部章节</option><option value="1">第 1 章</option><option value="2">第 2 章</option><option value="3">第 3 章</option><option value="4">第 4 章</option><option value="5">第 5 章 · 返程</option><option value="6">第 6 章</option><option value="7">尾声</option></select>
  <select id="evGroup" aria-label="随机事件分类"><option value="-1">所有事件</option></select></div>
  <div class="row between"><label><input type="checkbox" id="evSafe">防剧透</label><select id="evAlert" aria-label="事件提醒距离"><option value="0">关闭提醒</option><option value="80">80 米提醒</option><option value="150">150 米提醒</option><option value="250">250 米提醒</option></select></div>
- <small id="evHint">按章节和地区粗筛。靠近只提醒，触发后请手动记录。</small>
+ <div class="row between"><label><input type="checkbox" id="evAuto">自动记录事件</label><button id="evLink" title="查看同步说明">等待定位</button></div>
+ <div class="row between"><label><input type="checkbox" id="evHideSeen">隐藏已遇到</label><small id="seenCount"></small></div>
+ <small id="evHint">按章节和地区粗筛，靠近只提醒。</small>
  <div class="row between evTitle"><b id="evCount"></b><small id="evSpots"></small></div>
  <div id="evList"></div>
 </div>
@@ -121,7 +124,7 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
  <div class="row between"><span id="evStage"></span><button id="nextSpot">下一处 ›</button></div>
  <p id="evCondition"></p>
  <details id="evOutcome"><summary>查看结果与奖励</summary><p id="evReward"></p></details>
- <div class="row between"><small>按事件类型记录</small><button id="evAgain">标为可重复</button></div>
+ <div class="row between"><select id="evManual" aria-label="事件记录状态"><option value="0">未触发</option><option value="3">✓ 已遇到</option><option value="1">已完成</option><option value="2">可重复</option><option value="4">已错过</option></select><button id="evAgain">标为可重复</button></div>
 </div>
 <input id="note" maxlength="120" placeholder="添加备注，回车保存"><div class="row"><button class="major grow" id="mark"></button><button id="target">设为目标</button><button id="save">存备注</button></div></section>
 <section class="radar paper"><div class="row"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#963e2c" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 21 3"/><circle cx="12" cy="12" r="1.3" fill="#963e2c"/></svg><h3 class="grow">附近点位</h3><select id="range" aria-label="搜索半径"><option value="200">200 米</option><option value="500" selected>500 米</option><option value="1000">1 公里</option><option value="3000">3 公里</option></select><button id="fold">−</button></div><div id="panel"><small id="sub"></small><div id="list"></div></div></section>
@@ -130,8 +133,11 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <dialog id="multi"><div class="row between"><b>选择附近点位</b><button id="multiClose" class="x">×</button></div><div id="multiList"></div></dialog>
 <dialog id="help"><div class="row between"><h2>荒野图志 · 使用说明</h2><button class="x" id="dismiss">×</button></div>
 <p>省资源模式每半秒读取一次坐标。跟随时，箭头在图中移动，接近中心区域边缘时地图才重新居中。隐藏页面会停止查询，恢复可见后自动继续。暂停仅停止网页读取，不会卸载游戏插件。</p><p id="diagnose"></p><div id="setup" style="padding:12px;background:#eee8d9;border-radius:6px;font-size:13px"></div><p><b>首次接入</b>　安装 <a target="_blank" rel="noopener noreferrer" href="https://www.dev-c.com/rdr2/scripthookrdr2/">Script Hook RDR2 与 ASI Loader</a>，再安装 <a target="_blank" rel="noopener noreferrer" href="https://github.com/Halen84/ScriptHookRDR2DotNet-V2/releases/tag/2.2.0">.NET V2 2.2.0</a>。把随包的 ExplorerCN.cs 放入游戏根目录的 scripts 文件夹。已有原版定位器可跳过 .NET 及脚本。</p><p><b>实时定位</b>　通过 Start.bat 启动，加载故事模式。已有 RDR2MapTracker 就能接入。没有插件时，按随包说明安装 ExplorerCN.cs 及其前置。进入线上前请移出所有模组。</p>
+<p><b>自动记录事件 · 测试版</b>　把 ExplorerEvents.cs 放到游戏的 scripts 目录，在离线故事模式加载。请保留定位和收集脚本。事件页可单独指定一个档案。换游戏存档前请关闭自动记录，进入对应进度后再开启。</p>
+<p>定位只筛选附近的候选点。游戏触发事件，且连续确认同一事件脚本时，自动勾选“已遇到”。检测到游戏首次完成事件总数同步增加 1 时，尝试更新为“已完成”。这是按时间推断，不保证每次准确。重复、过短或多个事件重叠时可能漏记。没有完成证据时保留“已遇到”。</p>
+<p>“未完成”下默认隐藏已遇到的点，取消“隐藏已遇到”或选“全部”即可查看。事件详情可手动更正、标为已错过或可重复。手动状态和撤销优先，重新选择“未触发”可等待下一次。按事件类型共用记录与备注，不回溯安装前的历史。</p>
 <p><b>随机事件</b>　大陆 111 类，855 处候选位置。彩色菱形标记可能出现的位置，虚线圈仅示意搜索范围。可切换“只看事件”，从列表跳到最近一处。筛选按可探索地区和已知限制估算，第 5 章仅指回到大陆后，不含瓜玛，多个章节可能共享同一批候选点。游戏进度、时间和前序选择仍可能影响触发。提醒仅在地图可见且有实时定位时出现。</p>
-<p>同一类型共用完成记录和备注。“可重复”是自己保留的重访标记，仍显示在未完成中。自动勾选仅适用于收集物。防剧透默认折叠事件结果，点开可单独查看。</p><p><b>查看地图</b>　滚轮缩放，拖动平移，单击数字展开密集点。搜索支持中英文，选择结果会显示对应图层。离线路网只标示道路和铁路。可选高清底图会向 RDOMap 图源请求当前区域的图片。</p>
+<p>同一类型共用完成记录和备注。“可重复”是自己保留的重访标记，仍显示在未完成中。事件和收集物的自动记录独立开启。防剧透默认折叠事件结果，点开可单独查看。</p><p><b>查看地图</b>　滚轮缩放，拖动平移，单击数字展开密集点。搜索支持中英文，选择结果会显示对应图层。离线路网只标示道路和铁路。可选高清底图会向 RDOMap 图源请求当前区域的图片。</p>
 <p><b>自动勾选 · 测试版</b>　仅限离线故事模式。使用 .NET V2 的玩家把 ExplorerSync.cs 加到游戏根目录的 scripts，保留定位脚本，重启游戏。自动勾选只绑定一个地图档案，切换游戏存档前请先关闭，再在对应档案开启。暂停或隐藏页面时暂缓同步。</p>
 <p>按游戏记录匹配捕梦网、传奇鱼，以及可取得点位的骨骼、石刻、卡片、兰花、鳄鱼蛋和野外宝箱。草药需要背包数量增加且附近有唯一匹配点，可能漏记或误记。其余请手动标记。未完成视图会隐藏完成项，撤销或手动恢复后不会重复勾选。</p>
 <p><b>附近收集</b>　有定位时按玩家位置排序，断开时按地图中心估算。只列出已开启图层的未完成点，距离为水平直线。单纯靠近不会标记。按 Esc 关闭详情。</p>
@@ -150,14 +156,16 @@ roads.forEach((part,i)=>part.forEach(line=>line.forEach(([x,y],j)=>(i===5?rail:p
 const counts=cn.map((_,k)=>pts.filter(p=>p[0]===k).length);
 const families=['求救与援助','劫匪与伏击','陌生人','城镇与荣誉','特殊见闻'], inks=['#147770','#a0442c','#405f99','#8e5c1d','#78517d'],symbols=['救','险','遇','誉','奇'];
 const types=DATA.events,evPts=DATA.spots,evMap=new Map(evPts.map(p=>[p[1],p]));
-let events={},ev={view:true,on:true,only:false,safe:true,ch:0,group:-1,alert:150},evVisible=[],priorList='',alerts=new Map(),lastAlert=0;
+let events={},ev={bind:1,since:0,hideSeen:true,view:true,on:true,only:false,safe:true,ch:0,group:-1,alert:150},evVisible=[],priorList='',alerts=new Map(),lastAlert=0;
 const isEv=p=>p?.[0]===18, statusOf=p=>events[p[6]]?.state||0, isDone=p=>isEv(p)?statusOf(p)===1:done.has(p[1]), noteOf=p=>isEv(p)?events[p[6]]?.note||'':notes[p[1]]||'';
-const stateName=p=>['未触发','已完成','可重复'][statusOf(p)];
+const stateName=p=>['未触发','已完成','可重复','已遇到','已错过'][statusOf(p)];
 const family=p=>types[p[6]][0],stage=p=>p[7]===7?'尾声区域':p[8]===6?'正篇参考':p[7]===3?'第 3 章起参考':'大陆自由探索';
 const eligible=p=>(!ev.ch||ev.ch>=p[7]&&ev.ch<=p[8])&&(ev.group<0||family(p)===ev.group);
 function setEventPrefs(t){
  if(t&&typeof t==='object'){
-  for(const key of ['view','on','only','safe'])if(typeof t[key]==='boolean')ev[key]=t[key];
+  if(Number.isInteger(t.bind)&&t.bind>=0&&t.bind<=5)ev.bind=t.bind;
+  if(Number.isSafeInteger(t.since)&&t.since>=0)ev.since=t.since;
+  for(const key of ['view','on','only','safe','hideSeen'])if(typeof t[key]==='boolean')ev[key]=t[key];
   if([0,1,2,3,4,5,6,7].includes(t.ch))ev.ch=t.ch;
   if([-1,0,1,2,3,4].includes(t.group))ev.group=t.group;
   if([0,80,150,250].includes(t.alert))ev.alert=t.alert
@@ -170,23 +178,26 @@ function updateEventPanel(){
  $('goCollect').classList.toggle('on',!ev.view);
  $('evOn').checked=ev.on;$('evOnly').checked=ev.only;$('evSafe').checked=ev.safe;
  $('evCh').value=ev.ch;$('evGroup').value=ev.group;$('evAlert').value=ev.alert;
+ $('evHideSeen').checked=ev.hideSeen;evStatus();
+ const seen=Object.values(events).filter(x=>x.state===3||x.state===1).length;
+ setText('seenCount','已遇 '+seen+' 类');
  const completed=Object.values(events).filter(x=>x.state===1).length;
  setText('evTotal',completed+'/'+Object.keys(types).length);
  if(!ev.view)return;
- const signature=JSON.stringify([ev.ch,ev.group,events,filter,ev.on]);if(priorList===signature)return;priorList=signature;
+ const signature=JSON.stringify([ev.ch,ev.group,events,filter,ev.on,ev.hideSeen]);if(priorList===signature)return;priorList=signature;
  const buckets=new Map();let count=0;
  for(const p of evPts){
-  if(!eligible(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
+  if(eventHidden(p)||!eligible(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
   if(!buckets.has(p[6]))buckets.set(p[6],[]);
   buckets.get(p[6]).push(p);count++
  }
  setText('evCount',buckets.size+' 类事件');setText('evSpots',count+' 处候选位置');
- setText('evHint',ev.on?'按章节和地区粗筛。点名称定位最近一处，路过不会自动完成。':'已隐藏事件和提醒。点下方名称即可开启图层。');
+ setText('evHint',ev.on?'按章节和地区粗筛。点击定位最近一处，路过不会勾选。':'已隐藏事件和提醒。点下方名称即可开启图层。');
  const list=$('evList');list.replaceChildren();
  if(!count){const p=document.createElement('p');p.textContent=ev.ch===1?'第 1 章尚未开放大陆自由探索。':'此筛选下没有事件，试试“全部”或切换章节。';list.append(p)}
  for(const spots of [...buckets.values()].sort((a,b)=>family(a[0])-family(b[0])||a[0][6]-b[0][6])){
   const p=spots[0],k=family(p),b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('span'),c=document.createElement('small');
-  i.style.background=inks[k];i.textContent=symbols[k];n.className='grow';n.textContent=types[p[6]][1];c.textContent=(statusOf(p)?stateName(p)+' · ':'')+spots.length+'处';
+  b.dataset.state=statusOf(p);i.style.background=inks[k];i.textContent=[1,3].includes(statusOf(p))?'✓':symbols[k];n.className='grow';n.textContent=types[p[6]][1];c.textContent=(statusOf(p)?stateName(p)+' · ':'')+spots.length+'处';
   b.title=families[k]+' · '+stateName(p);b.append(i,n,c);b.onclick=()=>{
    const [x,y]=reference();const nearest=spots.reduce((a,b)=>distance(a,x,y)<distance(b,x,y)?a:b);
    $('side').classList.remove('open');choose(nearest)
@@ -207,21 +218,21 @@ function showEvent(p){
  setText('meta',families[k]+'  /  '+stateName(p));setText('name',name);setText('en','随机事件 · 候选位置 '+(idx+1)+' / '+spots.length);
  setText('evStage',stage(p)+' · 可能出现');setText('evCondition',condition);
  $('evOutcome').open=!ev.safe;setText('evReward',reward);
- setText('evAgain',statusOf(p)===2?'恢复未触发':'标为可重复');
+ $('evManual').value=String(statusOf(p));setText('evAgain',statusOf(p)===2?'恢复未触发':'标为可重复');
  $('nextSpot').hidden=spots.length<2;$('nextSpot').onclick=()=>choose(spots[(idx+1)%spots.length]);
 }
 function saveEvent(value){
  if(!isEv(selected))return;
  const key=selected[6],d=snapshot(),note=$('note').value.trim(),state=value??statusOf(selected);
  if(state||note)d.events[key]={state,note};else delete d.events[key];
- commit(d,value===undefined?'事件备注已保存':['已恢复未触发','本类事件已完成 · 可撤销','已标为可重复 · 保留候选点'][state])
+ commit(d,value===undefined?'事件备注已保存':['已恢复未触发','本类事件已完成 · 可撤销','已标为可重复 · 保留候选点','已标记遇到','已标为错过'][state])
 }
 function eventAlert(){
  if(!player||!ev.on||!ev.alert||document.hidden||filter===2||!ready)return;
  const now=Date.now();if(now-lastAlert<12000||!$('toast').hidden)return;
  let nearest=null,dist=ev.alert;
  for(const p of evVisible){
-  if(isDone(p)||(alerts.get(p[6])||0)>now)continue;
+  if(eventHidden(p)||isDone(p)||(alerts.get(p[6])||0)>now)continue;
   const d=distance(p,player.u,player.v);if(d<=dist){nearest=p;dist=d}
  }
  if(nearest){
@@ -259,6 +270,66 @@ for(const [id,key] of Object.entries({evOn:'on',evOnly:'only',evCh:'ch',evSafe:'
  }
 }
 for(const [id,p] of evMap)byId.set(id,p);
+let eventCutoffs={},eventTimer=0,eventInFlight=false;
+function evStatus(){
+ $('evAuto').checked=slot===ev.bind;
+ $('evAuto').disabled=local||!ready||busy;
+ const note=local?'需启动服务':ev.bind!==slot?(ev.bind?'仅档案 '+ev.bind:'已关闭'):!+$('rate').value?'已暂停':!player?'等待定位':'';
+ if(note)setText('evLink',note);
+ return !note&&initialized&&ready&&!busy&&!document.hidden
+}
+$('evAuto').onchange=()=>{
+ ev.bind=$('evAuto').checked?slot:0;ev.since=Date.now();epoch++;
+ pref();readEvents()
+};
+$('evLink').onclick=()=>help();
+$('evHideSeen').onchange=()=>{ev.hideSeen=$('evHideSeen').checked;closeInfo();refresh()};
+function eventHidden(p){
+ return isEv(p)&&filter===1&&ev.hideSeen&&statusOf(p)===3
+}
+function eventCaption(){
+ if(!isEv(selected))return;
+ const p=selected;
+ setText('meta',families[family(p)]+'  /  '+stateName(p));
+ $('evManual').value=String(statusOf(p));
+ setText('evAgain',statusOf(p)===2?'恢复未触发':'标为可重复');
+ showDetail()
+}
+$('evManual').onchange=()=>{const val=+$('evManual').value;eventCaption();saveEvent(val)};
+async function readEvents(){
+ clearTimeout(eventTimer);
+ eventTimer=setTimeout(readEvents,busy?450:3500);
+ if(eventInFlight||!evStatus()||selected&&$('note').value!==noteOf(selected))return;
+ const savedEpoch=epoch,profile=slot;
+ eventInFlight=true;
+ try{
+  const r=await fetch('/api/events',{signal:AbortSignal.timeout(2400)});
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  if(savedEpoch!==epoch||profile!==slot||!evStatus()){
+   if(busy){clearTimeout(eventTimer);eventTimer=setTimeout(readEvents,450)}
+   return
+  }
+  if(d.state!=='ok'){
+   setText('evLink',({missing:'需事件脚本',stale:'事件信号过期',invalid:'数据异常',waiting:'等待定位'})[d.state]||'等待同步');return
+  }
+  const msg=d.active===-2?'多个候选，待确认':d.counter<0?'仅识别遇到':d.flag&&d.active>=0?'事件进行中':d.flag?'识别中':'已连接';
+  setText('evLink',msg);
+  if(selected&&$('note').value!==noteOf(selected))return;
+  const next=snapshot(),changes=[];
+  for(const [key,state,began,at] of d.rows){
+   if(!Object.hasOwn(types,key)||![1,3].includes(state)||began<=Math.max(ev.since,eventCutoffs[key]||0))continue;
+   const old=events[key]?.state||0;
+   if(old===state||old===1||old===2||old===4)continue;
+   next.events[key]={state,note:events[key]?.note||''};
+   changes.push([key,state])
+  }
+  if(!changes.length)return;
+  const [k,state]=changes[0];
+  await commit(next,changes.length===1?(state===3?'已遇到 · ':'已完成 · ')+types[k][1]+' · 可撤销':'已同步 '+changes.length+' 类事件 · 可撤销',false,true);
+ }catch{if(savedEpoch===epoch)setText('evLink','事件服务异常')}
+ finally{eventInFlight=false}
+}
 let initialized=false,ignored=new Set(),autoSlot=1,stamp=0,lastPref='',pendingSettings=null,saveTimer,tracking=true;
 const uiKey='explorer.cn.ui1';
 function pref(){
@@ -291,6 +362,7 @@ async function init(){
  if(t.z>=1.2&&t.z<=8.5)z=+t.z;
  if([0,1,2].includes(t.filter))filter=t.filter;
  if(Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=5)slot=t.slot;
+ if(!Number.isInteger(t.ev?.bind))ev.bind=slot;
  autoSlot=Number.isInteger(t.autoSlot)&&t.autoSlot>=0&&t.autoSlot<=5?t.autoSlot:slot;
  if(Array.isArray(t.shown))shown=new Set(t.shown.filter(i=>Number.isInteger(i)&&i>=0&&i<cn.length));
  showTowns=t.showTowns!==false;details=t.details===true;follow=t.follow===true;
@@ -300,10 +372,10 @@ async function init(){
  $('slot').value=slot;layers();await loadSlot(slot);
  if(byId.has(t.goal)&&!isDone(byId.get(t.goal)))goal=byId.get(t.goal);
  initialized=true;$('side').inert=false;$('main').inert=false;
- refresh();restartPoll();checkSync();
+ refresh();restartPoll();checkSync();readEvents();
 }
 addEventListener('pagehide',()=>{pref();saveSettings()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pref();saveSettings()}else if(initialized)checkSync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pref();saveSettings()}else if(initialized){checkSync();readEvents()}});
 function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3100)}
 function fmt(m){return m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m'}
 function distance(p,x,y){return Math.hypot(p[2]-x,p[3]-y)/scale}
@@ -320,7 +392,7 @@ function showDetail(){
 function closeInfo(){selected=null;$('info').hidden=true;draw()}
 function choose(p,focus=true){
  if(!ready)return;
- selected=p;if(isEv(p)){ev.on=true;ev.view=true}else{shown.add(p[0]);ev.only=false}if((filter===1&&isDone(p))||(filter===2&&!isDone(p)))filter=0;
+ selected=p;if(eventHidden(p))filter=0;if(isEv(p)){ev.on=true;ev.view=true}else{shown.add(p[0]);ev.only=false}if((filter===1&&isDone(p))||(filter===2&&!isDone(p)))filter=0;
  if(focus){follow=false;cx=p[2];cy=p[3];z=Math.max(z,isEv(p)?6:5.5)}
  $('info').hidden=false;$('meta').textContent=cn[p[0]]+'  /  '+(isDone(p)?'已完成':'待收集');
  $('name').textContent=p[4];$('en').textContent=p[5];$('note').value=noteOf(p);showEvent(p);showDetail();refresh()
@@ -344,30 +416,36 @@ Array.from($('filters').children).forEach((el,i)=>el.onclick=()=>{filter=i;close
 function parse(d){
  if(!d||!Array.isArray(d.done)||typeof d.notes!=='object'||!d.notes||Array.isArray(d.notes)||!d.done.every(k=>byId.has(k))||!Object.entries(d.notes).every(([k,v])=>byId.has(k)&&typeof v==='string'&&v.length<=120))throw Error('进度格式无效');
  if(d.ignored!==undefined&&(!Array.isArray(d.ignored)||!d.ignored.every(k=>byId.has(k))))throw Error('忽略列表无效');
- if(d.events!==undefined&&(!d.events||typeof d.events!=='object'||Array.isArray(d.events)||!Object.entries(d.events).every(([k,v])=>Object.hasOwn(types,k)&&v&&[0,1,2].includes(v.state)&&typeof v.note==='string'&&v.note.length<=120)))throw Error('事件记录无效');
- return {events:d.events||{},done:[...new Set(d.done)],notes:d.notes,v:d.v||0,ignored:d.ignored||[]}
+ if(d.events!==undefined&&(!d.events||typeof d.events!=='object'||Array.isArray(d.events)||!Object.entries(d.events).every(([k,v])=>Object.hasOwn(types,k)&&v&&[0,1,2,3,4].includes(v.state)&&typeof v.note==='string'&&v.note.length<=120)))throw Error('事件记录无效');
+ if(d.eventCutoffs!==undefined&&(!d.eventCutoffs||typeof d.eventCutoffs!=='object'||Array.isArray(d.eventCutoffs)||!Object.entries(d.eventCutoffs).every(([key,ms])=>Object.hasOwn(types,key)&&Number.isSafeInteger(ms)&&ms>=0&&ms<1e15)))throw Error('事件时间无效');
+ return {eventCutoffs:d.eventCutoffs||{},events:d.events||{},done:[...new Set(d.done)],notes:d.notes,v:d.v||0,ignored:d.ignored||[]}
 }
-function snapshot(){return {events:{...events},done:[...done],notes:{...notes},v:rev,ignored:[...ignored]}}
+function snapshot(){return {eventCutoffs:{...eventCutoffs},events:{...events},done:[...done],notes:{...notes},v:rev,ignored:[...ignored]}}
 async function loadSlot(i){
  if(busy){$('slot').value=slot;return}busy=true;
  try{let data;
  if(local)data=JSON.parse(localStorage.getItem('cn.slot.'+i)||'{"done":[],"notes":{}}');
  else{let r=await fetch('/api/slot/'+i);if(!r.ok)throw Error();data=await r.json()}
- const d=parse(data);epoch++;slot=i;setText('syncState','等待同步');done=new Set(d.done);ignored=new Set(d.ignored||[]);events=d.events||{};notes=d.notes;rev=d.v;hist=[];goal=null;alerts.clear();lastAlert=0;closeInfo();ready=true
+ const d=parse(data);epoch++;slot=i;setText('evLink','等待同步');setText('syncState','等待同步');done=new Set(d.done);ignored=new Set(d.ignored||[]);events=d.events||{};eventCutoffs=d.eventCutoffs||{};notes=d.notes;rev=d.v;hist=[];goal=null;alerts.clear();lastAlert=0;closeInfo();ready=true
  }catch{say('档案读取失败，请检查进度文件和本地服务。已保留原记录。')}
  finally{$('slot').value=slot;busy=false;refresh();syncStatus()}
 }
 async function commit(d,msg,undo=false,automatic=false){
  if(busy||!ready){say('档案尚未就绪');return}busy=true;
  let old=snapshot();d.v=rev;
+ d.eventCutoffs={...eventCutoffs};
+ if(!automatic)for(const key of new Set([...Object.keys(old.events),...Object.keys(d.events)])){
+  if((old.events[key]?.state||0)!==(d.events[key]?.state||0))d.eventCutoffs[key]=Date.now()
+ }
  const next=new Set(d.done);
  d.ignored=[...new Set([...old.ignored,...(d.ignored||[]),...old.done.filter(id=>!next.has(id))])].filter(id=>!next.has(id));
  try{
  if(local){d.v++;localStorage.setItem('cn.slot.'+slot,JSON.stringify(d))}
  else{let r=await fetch('/api/slot/'+slot,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status);d.v=(await r.json()).v}
- done=new Set(d.done);ignored=new Set(d.ignored||[]);events=d.events||{};notes=d.notes;rev=d.v;if(undo)hist.pop();else{hist.push(old);if(hist.length>40)hist.shift()}
+ done=new Set(d.done);ignored=new Set(d.ignored||[]);events=d.events||{};eventCutoffs=d.eventCutoffs||{};notes=d.notes;rev=d.v;if(undo)hist.pop();else{hist.push(old);if(hist.length>40)hist.shift()}
  if(goal&&isDone(goal))goal=null;
  if(!automatic)closeInfo();
+ else if(isEv(selected))eventCaption();
  else if(selected&&!isEv(selected)){$('meta').textContent=cn[selected[0]]+'  /  '+(done.has(selected[1])?'已完成':'待收集');showDetail()}
  say(msg)
  }catch(e){say(e.message==='409'?'档案已在其他窗口修改，请刷新后重试':'保存失败，原进度未改动，请检查本地服务或存储空间')}
@@ -401,7 +479,7 @@ $('dismiss').onclick=()=>$('help').close();async function help(){
  let d=await(await fetch('/api/setup')).json();
  if(!d.found){$('setup').textContent='未自动识别游戏目录。若需检查，请设置 RDR2_DIR 指向 RDR2.exe 所在目录。';return}
  let arr=[['游戏',true],['Script Hook',d.hook],['ASI 加载器',d.loader]];
- arr.push(['同步脚本',d.sync]);if(d.tracker)arr.push(['原版定位器',true]);else arr.push(['.NET V2',d.net],['定位脚本',d.script]);
+ arr.push(['收集脚本',d.sync],['事件脚本',d.eventScript]);if(d.tracker)arr.push(['原版定位器',true]);else arr.push(['.NET V2',d.net],['定位脚本',d.script]);
  $('setup').textContent='文件检查（不代表加载成功）  '+arr.map(([k,v])=>(v?'✓ ':'缺少 ')+k).join('　')
  }catch{$('setup').textContent='无法检查，请确认本地服务仍在运行。'}
 }
@@ -445,7 +523,7 @@ function pin(p,x,y){
  if(isEv(p)){
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=ok?'#737464':inks[family(p)];ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.6;
   ctx.fillRect(-9,-9,18,18);ctx.strokeRect(-9,-9,18,18);ctx.restore();
-  label(ok?'✓':statusOf(p)===2?'↻':'!',x,y+.6,'bold 16px Georgia','#fffdf6',null);return
+  label(ok||statusOf(p)===3?'✓':statusOf(p)===4?'×':statusOf(p)===2?'↻':'!',x,y+.6,'bold 16px Georgia','#fffdf6',null);return
  }
  circle(x+.6,y+1.8,r+1,'#301d162c');circle(x,y,r,ok?'#696f66':col[k],'#fffaeb');
  if(r>6){ctx.save();ctx.translate(x-7.6,y-7.6);ctx.scale(.64,.64);ctx.lineWidth=2.3;ctx.strokeStyle='white';ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(ok?new Path2D('M3 13L9 19L21 5'):shapes[k]);ctx.restore()}
@@ -459,7 +537,7 @@ function paint(){
  if(isEv(selected)){ctx.save();ctx.setLineDash([5,5]);circle(ox+selected[2]*s,oy+selected[3]*s,60*scale*s,'#a9641e0a',inks[family(selected)],1.3);ctx.restore()}
  const buckets=new Map(),cell=z<4?38:z<5?30:z<6?23:z<7.7?16:0;
  for(let p of visiblePts){
- if(filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
+ if(eventHidden(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
  let x=ox+p[2]*s,y=oy+p[3]*s;if(x< -16||x>W+16||y< -16||y>H+16)continue;
  let id=!cell||p===selected||p===goal?p[1]:Math.floor(p[2]*s/cell)+','+Math.floor(p[3]*s/cell);
  let group=buckets.get(id);if(!group)buckets.set(id,group={x:0,y:0,ps:[]});group.x+=x;group.y+=y;group.ps.push(p)}
@@ -518,7 +596,7 @@ function radar(){
  let [x,y]=reference(),a=[],range=+$('range').value*scale,rr=range*range;
  for(const p of visiblePts){
   const dx=p[2]-x,dy=p[3]-y;
-  if(Math.abs(dx)<=range&&Math.abs(dy)<=range&&dx*dx+dy*dy<=rr&&!isDone(p))a.push(p)
+  if(Math.abs(dx)<=range&&Math.abs(dy)<=range&&dx*dx+dy*dy<=rr&&!eventHidden(p)&&!isDone(p))a.push(p)
  }
  a.sort((p,q)=>((p[2]-x)**2+(p[3]-y)**2)-((q[2]-x)**2+(q[3]-y)**2));
  if($('list').matches(':active'))return;let start=player?'玩家周边':'图心预览',rows=goal?[goal,...a.filter(p=>p!==goal).slice(0,4)]:a.slice(0,5);
@@ -554,7 +632,7 @@ function syncTracker(force){
  }
 }
 function updateLive(v){
- const prev=player;player=v.live?v:null;if(!!prev!==!!player)checkSync();
+ const prev=player;player=v.live?v:null;if(!!prev!==!!player){checkSync();readEvents()}
  const msg={missing:'等待定位',stale:'定位已过期',invalid:'坐标无效',offline:'服务断开',file:'单文件模式',paused:'已暂停'};
  setText('live',player?'实时定位':msg[v.reason]||'等待定位');$('live').classList.toggle('yes',!!player);
  setText('diagnose',player?'已接入 '+v.source+'，X '+Math.round(player.x)+'，Y '+Math.round(player.y)+'，高度 '+Math.round(player.z)+'。':$('live').textContent+'。当前使用图心预览，未显示真实玩家位置。');
@@ -584,7 +662,7 @@ function restartPoll(){
  if(!document.hidden)poll()
 }
 document.addEventListener('visibilitychange',()=>{if(initialized)restartPoll()});
-$('rate').onchange=()=>{pref();restartPoll();checkSync()};
+$('rate').onchange=()=>{pref();restartPoll();checkSync();readEvents()};
 let syncing=false,syncTimer=0,epoch=0;
 function syncStatus(){
  $('auto').checked=slot===autoSlot;
