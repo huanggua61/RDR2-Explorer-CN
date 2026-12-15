@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>荒野图志 · RDR2 Explorer CN</title><style>
+<title>荒野图志 · RDR2 Explorer CN · 省资源版</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7dfc9;color:#2a302d;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;--green:#203c35;--red:#a23a28;--paper:#fffaf0;--gold:#dfbc7b;--edge:rgba(60,51,38,.22);--s:0 3px 14px #39250822}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:0;background:none;border-radius:5px;padding:7px 10px;white-space:nowrap}button:hover,select:hover{background:#74634217}button.on,button.major{background:var(--green);color:white}button.major:hover{background:#345a4d}button:disabled{opacity:.5;cursor:default}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1,h2{font-family:STSong,SimSun,serif}small{font-size:12px;color:#7b7260}b,strong{font-weight:600}input{border:1px solid var(--edge);border-radius:5px;background:#fffdf6;padding:9px;min-width:0}
 body{display:flex;height:100dvh;overflow:hidden}aside{background:#1e332f;color:#fbf5df;width:302px;display:flex;flex-direction:column;z-index:6;box-shadow:2px 0 17px #2d271928}aside header{padding:23px 21px 17px;border-bottom:1px solid #fff2}aside small{color:#b6c1b6}aside button:hover,aside select:hover{background:#fff1}aside select{background:#fff1;font-size:12px;padding:5px}option{color:#212e29;background:var(--paper)}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1}.brand{color:var(--gold);font:11px Georgia;letter-spacing:2.1px}h1{font-size:25px;line-height:1.35;letter-spacing:4px}#track{margin-top:21px}#count{font:600 18px Georgia;color:var(--gold)}.bar{background:#ffffff20;height:4px;margin:9px 0 16px}.bar div{background:var(--gold);height:4px;transition:width .3s}.tabs{display:flex;background:#132722;padding:3px;border-radius:6px}.tabs button{flex:1;font-size:13px}.tabs .on{background:#eddfbf;color:#20322b;font-weight:bold}
@@ -79,9 +79,13 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <div id="cats"></div>
 <footer class="row between"><button id="undo">↶ 撤销</button><button id="exp">导出</button><button id="imp">导入</button><button id="guide">使用说明</button><input id="file" type="file" accept=".json" hidden></footer></aside>
 <main id="main"><canvas id="map" aria-label="故事模式地图，滚轮缩放，拖动平移"></canvas>
+<div id="tracker" style="position:absolute;inset:0;overflow:hidden;pointer-events:none" hidden>
+<div id="radiusDisk" style="position:absolute;border:1px solid #3b736c59;border-radius:50%;background:#3c74500b"></div>
+<svg style="position:absolute;inset:0" width="100%" height="100%" id="connector"><line id="line" stroke="#a63729" stroke-width="2" stroke-dasharray="6 5"/></svg>
+<svg width="44" height="44" viewBox="-22 -22 44 44" id="arrow" style="position:absolute;left:-22px;top:-22px"><circle r="19" fill="#2a72952e" stroke="#20557f9e"/><path fill="#096da7" stroke="#fff" stroke-width="2" d="M0-17L11 12L0 7L-11 12Z"/></svg></div>
 <div class="top"><button class="paper" id="openSide">☰</button>
 <div class="search row paper"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="q" placeholder="搜索收集品、城镇或备注" autocomplete="off"><div id="results" class="paper" hidden></div></div>
-<div class="row status paper"><button id="live">等待定位</button><button id="follow">跟随玩家</button></div></div>
+<div class="row status paper"><select id="rate" aria-label="定位刷新频率" title="省资源 2 次/秒，低频 1 次/秒，暂停停止网页定位"><option value="500">省资源</option><option value="1000">低频</option><option value="0">暂停</option></select><button id="live">等待定位</button><button id="follow">跟随玩家</button></div></div>
 <div class="tools paper"><button id="plus" title="放大">+</button><button id="minus" title="缩小">−</button><button id="fit" title="全图">⛶</button><button id="home" title="回到瓦伦丁">⌂</button></div>
 <div class="layer paper"><button id="roads" class="on">离线路网</button><button id="tiles">高清底图 ↗</button><button id="townBtn" class="on">中文地名</button></div>
 <section class="info paper" id="info" hidden><div class="row between"><div id="meta"></div><button class="x" id="close">×</button></div><h2 id="name"></h2><small id="en"></small><p id="dist"></p><small id="where"></small><input id="note" maxlength="120" placeholder="添加备注，回车保存"><div class="row"><button class="major grow" id="mark"></button><button id="target">设为目标</button><button id="save">存备注</button></div></section>
@@ -89,7 +93,7 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <div id="foot"><span id="coords"></span><span id="source">Jean Ropke · IGN　/　故事模式</span></div><div id="toast" hidden></div>
 </main>
 <dialog id="help"><div class="row between"><h2>荒野图志 · 使用说明</h2><button class="x" id="dismiss">×</button></div>
-<p id="diagnose"></p><div id="setup" style="padding:12px;background:#eee8d9;border-radius:6px;font-size:13px"></div><p><b>首次接入</b>　安装 <a target="_blank" rel="noopener noreferrer" href="https://www.dev-c.com/rdr2/scripthookrdr2/">Script Hook RDR2 与 ASI Loader</a>，再安装 <a target="_blank" rel="noopener noreferrer" href="https://github.com/Halen84/ScriptHookRDR2DotNet-V2/releases/tag/2.2.0">.NET V2 2.2.0</a>。把随包的 ExplorerCN.cs 放入游戏根目录的 scripts 文件夹。已有原版定位器可跳过 .NET 及脚本。</p><p><b>实时定位</b>　通过 Start.bat 启动，加载故事模式。已有 RDR2MapTracker 就能接入。没有插件时，按随包说明安装 ExplorerCN.cs 及其前置。进入线上前请移出所有模组。</p>
+<p>省资源模式每半秒读取一次坐标。跟随时，箭头在图中移动，接近中心区域边缘时地图才重新居中。隐藏页面会停止查询，恢复可见后自动继续。暂停仅停止网页读取，不会卸载游戏插件。</p><p id="diagnose"></p><div id="setup" style="padding:12px;background:#eee8d9;border-radius:6px;font-size:13px"></div><p><b>首次接入</b>　安装 <a target="_blank" rel="noopener noreferrer" href="https://www.dev-c.com/rdr2/scripthookrdr2/">Script Hook RDR2 与 ASI Loader</a>，再安装 <a target="_blank" rel="noopener noreferrer" href="https://github.com/Halen84/ScriptHookRDR2DotNet-V2/releases/tag/2.2.0">.NET V2 2.2.0</a>。把随包的 ExplorerCN.cs 放入游戏根目录的 scripts 文件夹。已有原版定位器可跳过 .NET 及脚本。</p><p><b>实时定位</b>　通过 Start.bat 启动，加载故事模式。已有 RDR2MapTracker 就能接入。没有插件时，按随包说明安装 ExplorerCN.cs 及其前置。进入线上前请移出所有模组。</p>
 <p><b>查看地图</b>　滚轮缩放，拖动平移，单击数字展开密集点。搜索支持中英文，选择结果会显示对应图层。离线路网只标示道路和铁路。可选高清底图会向 RDOMap 图源请求当前区域的图片。</p>
 <p><b>附近收集</b>　有定位时按玩家位置排序，断开时按地图中心估算。只列出已开启图层的未完成点，距离为水平直线。靠近仅提示，请在游戏内取得后再标记。按 Esc 关闭详情。</p>
 <p><b>进度</b>　手动选档，不读取游戏存档。623 个收集点按位置计数，兴趣地点和植物单独记录。草药数据来自线上地图，仅作参考。导入仅合并本程序导出的进度，已有备注优先。</p>
@@ -128,7 +132,7 @@ function choose(p,focus=true){
  $('info').hidden=false;$('meta').textContent=cn[p[0]]+'  /  '+(done.has(p[1])?'已完成':'待收集');
  $('name').textContent=p[4];$('en').textContent=p[5];$('note').value=notes[p[1]]||'';showDetail();refresh()
 }
-function refresh(){
+function refresh(){setVisible();
  let c=cn.map(()=>0);for(const id of done){const p=byId.get(id);if(p)c[p[0]]++}
  let n=c.slice(0,16).reduce((a,b)=>a+b,0);$('count').textContent=n;$('fill').style.width=n/6.23+'%';
  Array.from($('filters').children).forEach((e,i)=>e.classList.toggle('on',i===filter));
@@ -205,6 +209,9 @@ $('guide').onclick=$('live').onclick=help;
 $('storage').textContent=local?'当前为单文件模式。进度仅保存在当前浏览器，换到 Start.bat 前请先导出，再导入。':'当前为本地服务模式。进度自动保存在程序目录的 progress 文件夹。';
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){results.hidden=true;closeInfo();$('side').classList.remove('open')}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))results.hidden=true;if(!e.target.closest('aside,#openSide'))$('side').classList.remove('open')});
+const grouped=cn.map((_,k)=>pts.filter(p=>p[0]===k));
+let visiblePts=[];
+function setVisible(){visiblePts=[...shown].flatMap(k=>grouped[k]||[])}
 const cache=new Map();let tileFailed=false;
 function background(s,ox,oy){
  ctx.fillStyle='#ede3cb';ctx.fillRect(0,0,W,H);
@@ -213,7 +220,7 @@ function background(s,ox,oy){
  const zoom=Math.max(2,Math.min(7,Math.ceil(z))),size=256*s/(2**zoom);
  for(let a=Math.max(0,Math.floor(-ox/size));a<Math.ceil((W-ox)/size)&&a*size<176*s;a++)for(let b=Math.max(0,Math.floor(-oy/size));b<Math.ceil((H-oy)/size)&&b*size<144*s;b++){
  let url='https://map-tiles.b-cdn.net/assets/rdr3/webp/detailed/'+zoom+'/'+a+'_'+b+'.webp',im=cache.get(url);
- if(!im){im=new Image();im.referrerPolicy='no-referrer';cache.set(url,im);im.onload=draw;im.onerror=()=>{if(details&&!tileFailed){tileFailed=true;details=false;layers();say('底图加载失败，已切回离线路网')}};im.src=url;if(cache.size>210)cache.delete(cache.keys().next().value)}
+ if(!im){im=new Image();im.referrerPolicy='no-referrer';cache.set(url,im);im.onload=draw;im.onerror=()=>{if(details&&!tileFailed){tileFailed=true;details=false;layers();say('底图加载失败，已切回离线路网')}};im.src=url;if(cache.size>96)cache.delete(cache.keys().next().value)}
  if(im.naturalWidth)ctx.drawImage(im,ox+a*size,oy+b*size,size+.6,size+.6)
  }}
  ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';
@@ -239,10 +246,10 @@ function paint(){
  frame=0;const s=2**z,ox=W/2-cx*s,oy=H/2-cy*s;hits=[];background(s,ox,oy);
  if(!details&&z<4.4)for(const [name,a,b] of [['安 巴 里 诺',119,29],['新 汉 诺 威',134,52],['莱 莫 恩',135,89],['西 伊 丽 莎 白',82,74],['新 奥 斯 汀',44,119]])label(name,ox+a*s,oy+b*s,'bold 19px SimSun','#795c3b88',null);
  const [rx,ry]=reference(),px=ox+rx*s,py=oy+ry*s;
- if(!$('panel').hidden)circle(px,py,+$('range').value*scale*s,'#3c74500b','#3b736c59',1.2);
- if(goal){ctx.save();ctx.strokeStyle='#a63729';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ox+goal[2]*s,oy+goal[3]*s);ctx.stroke();ctx.restore()}
+ if(!player&&!$('panel').hidden)circle(px,py,+$('range').value*scale*s,'#3c74500b','#3b736c59',1.2);
+ if(goal&&!player){ctx.save();ctx.strokeStyle='#a63729';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ox+goal[2]*s,oy+goal[3]*s);ctx.stroke();ctx.restore()}
  const buckets=new Map(),cell=z<4?38:z<5?30:z<6?23:z<7.7?16:0;
- for(let p of pts){
+ for(let p of visiblePts){
  if(!shown.has(p[0])||filter===1&&done.has(p[1])||filter===2&&!done.has(p[1]))continue;
  let x=ox+p[2]*s,y=oy+p[3]*s;if(x< -16||x>W+16||y< -16||y>H+16)continue;
  let id=!cell||p===selected||p===goal?p[1]:Math.floor(p[2]*s/cell)+','+Math.floor(p[3]*s/cell);
@@ -260,16 +267,15 @@ function paint(){
  circle(x,y,3,'#413629','#f9efd5',1);label(name,x,y+dy,'bold '+(z>4?16:13)+'px SimSun','#393027')
  }
  if(selected)pin(selected,ox+selected[2]*s,oy+selected[3]*s);
- if(player){ctx.save();ctx.translate(px,py);ctx.rotate(player.heading*Math.PI/180);circle(0,0,19,'#2a72952e','#20557f9e');ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(11,12);ctx.lineTo(0,7);ctx.lineTo(-11,12);ctx.closePath();ctx.fillStyle='#096da7';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
- else if(!selected||distance(selected,cx,cy)>1){circle(px,py,5,null,'#332e27',1.25);ctx.beginPath();ctx.moveTo(px-11,py);ctx.lineTo(px+11,py);ctx.moveTo(px,py-11);ctx.lineTo(px,py+11);ctx.stroke()}
+ if(!player&&(!selected||distance(selected,cx,cy)>1)){circle(px,py,5,null,'#332e27',1.25);ctx.beginPath();ctx.moveTo(px-11,py);ctx.lineTo(px+11,py);ctx.moveTo(px,py-11);ctx.lineTo(px,py+11);ctx.stroke()}
  if(W>660){let a=46,b=124;label('N',a,b-27,'bold 15px Georgia','#51402f');ctx.save();ctx.translate(a,b);ctx.fillStyle='#a13b26';ctx.fill(new Path2D('M0 -20L-6 3L0 0L6 3Z'));ctx.fillStyle='#403f35';ctx.fill(new Path2D('M0 20L-6 -3L0 0L6 -3Z'));ctx.restore()}
  const m=[10,20,50,100,200,500,1000,2000].filter(n=>n*scale*s<114).pop()||10;
  let a=24,b=H-94,t=m*scale*s;ctx.strokeStyle='#57513e';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(a,b-5);ctx.lineTo(a,b);ctx.lineTo(a+t,b);ctx.lineTo(a+t,b-5);ctx.stroke();label(fmt(m),a+t/2,b-13,'12px Georgia','#463b2e');
  $('coords').textContent='图心  X '+Math.round((cx-111.29)/scale)+'    Y '+Math.round((63.6-cy)/scale)+'　·　缩放 '+z.toFixed(1);
- $('follow').classList.toggle('on',follow);showDetail();radar()
+ $('follow').classList.toggle('on',follow);syncTracker(true)
 }
 function draw(){if(!frame)frame=requestAnimationFrame(paint)}
-function resize(){W=map.clientWidth;H=map.clientHeight;let d=Math.min(2,devicePixelRatio||1);map.width=W*d;map.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function resize(){W=map.clientWidth;H=map.clientHeight;let d=1;map.width=W*d;map.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
 new ResizeObserver(resize).observe(map);resize();
 function clamp(){cx=Math.min(176,Math.max(0,cx));cy=Math.min(144,Math.max(0,cy))}
 function zoom(delta,x=W/2,y=H/2){
@@ -298,24 +304,76 @@ $('range').onchange=()=>{pref();draw()};$('fold').onclick=()=>{$('panel').hidden
 let lastRadar='';
 function radar(){
  if($('panel').hidden)return;
- let [x,y]=reference(),a=pts.filter(p=>shown.has(p[0])&&!done.has(p[1])&&distance(p,x,y)<=+$('range').value).sort((a,b)=>distance(a,x,y)-distance(b,x,y));
+ let [x,y]=reference(),a=[],range=+$('range').value*scale,rr=range*range;
+ for(const p of visiblePts){
+  const dx=p[2]-x,dy=p[3]-y;
+  if(Math.abs(dx)<=range&&Math.abs(dy)<=range&&dx*dx+dy*dy<=rr&&!done.has(p[1]))a.push(p)
+ }
+ a.sort((p,q)=>((p[2]-x)**2+(p[3]-y)**2)-((q[2]-x)**2+(q[3]-y)**2));
  if($('list').matches(':active'))return;let start=player?'玩家周边':'图心预览',rows=goal?[goal,...a.filter(p=>p!==goal).slice(0,4)]:a.slice(0,5);
- $('sub').textContent=start+' · '+a.length+' 个未完成'+(player&&a.length&&distance(a[0],x,y)<80?' · 已靠近':'');
+ setText('sub',start+' · '+a.length+' 个未完成'+(player&&a.length&&distance(a[0],x,y)<80?' · 已靠近':''));
  const key=rows.map(p=>[p[1],fmt(distance(p,x,y)),bearing(p,x,y),p===goal].join(':')).join('|')+'-'+shown.size;
  if(key===lastRadar)return;lastRadar=key;let list=$('list');list.replaceChildren();
  for(let p of rows){let b=document.createElement('button');b.className='near';let n=document.createElement('span');n.className='grow';n.textContent=(p===goal?'⚑ ':'')+p[4];b.append(n);let num=document.createElement('b');num.textContent=fmt(distance(p,x,y));let dir=document.createElement('small');dir.textContent=bearing(p,x,y);b.append(num,dir);b.onclick=()=>choose(p);list.append(b)}
  if(!rows.length){let p=document.createElement('p');p.textContent=shown.size?'附近没有待收集点，可扩大范围。':'请先选择收集图层。';list.append(p)}
 }
 $('follow').onclick=()=>{if(!player){help();return}follow=!follow;if(follow){cx=player.u;cy=player.v;z=Math.max(z,5)}draw()};
-function updateLive(v){
- let prev=player;player=v.live?v:null;
- if(player&&follow&&!drag){cx=player.u;cy=player.v}
- if(!player)follow=false;
- const msg={missing:'等待定位',stale:'定位已过期',invalid:'坐标无效',offline:'服务断开',file:'单文件模式'};
- $('live').textContent=player?'实时定位':msg[v.reason]||'等待定位';$('live').classList.toggle('yes',!!player);
- $('diagnose').textContent=player?'已接入 '+v.source+'，X '+Math.round(player.x)+'，Y '+Math.round(player.y)+'，高度 '+Math.round(player.z)+'。':$('live').textContent+'。当前使用图心预览，未显示真实玩家位置。';
- if(player||prev)draw()
+
+function setText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
+let lastX=NaN,lastY=NaN,lastH=NaN,radarU=NaN,radarV=NaN;
+function syncTracker(force){
+ $('tracker').hidden=!player;
+ if(!player){if(force){showDetail();radar()}return}
+ const s=2**z,px=Math.round(W/2+(player.u-cx)*s),py=Math.round(H/2+(player.v-cy)*s),h=Math.round(player.heading);
+ const moved=force||px!==lastX||py!==lastY;
+ if(moved||h!==lastH)$('arrow').style.transform='translate('+px+'px,'+py+'px) rotate('+h+'deg)';
+ if(moved){
+  const disk=$('radiusDisk'),r=Math.round(+$('range').value*scale*s);
+  disk.hidden=$('panel').hidden||r>Math.hypot(W,H)*1.5;
+  if(!disk.hidden){
+   if(force){disk.style.width=disk.style.height=2*r+'px'}
+   disk.style.transform='translate('+(px-r)+'px,'+(py-r)+'px)'
+  }
+  $('connector').style.display=goal?'block':'none';
+  if(goal){const line=$('line');line.setAttribute('x1',px);line.setAttribute('y1',py);line.setAttribute('x2',W/2+(goal[2]-cx)*s);line.setAttribute('y2',H/2+(goal[3]-cy)*s)}
+ }
+ lastX=px;lastY=py;lastH=h;
+ if(force||Math.hypot(radarU-player.u,radarV-player.v)>=.75*scale){
+  radarU=player.u;radarV=player.v;showDetail();radar()
+ }
 }
-async function poll(){try{let r=await fetch('/api/live',{signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error();updateLive(await r.json())}catch{updateLive({reason:'offline'})}finally{setTimeout(poll,player?250:900)}}
-refresh();loadSlot(slot);if(local)updateLive({reason:'file'});else poll();
+function updateLive(v){
+ const prev=player;player=v.live?v:null;
+ const msg={missing:'等待定位',stale:'定位已过期',invalid:'坐标无效',offline:'服务断开',file:'单文件模式',paused:'已暂停'};
+ setText('live',player?'实时定位':msg[v.reason]||'等待定位');$('live').classList.toggle('yes',!!player);
+ setText('diagnose',player?'已接入 '+v.source+'，X '+Math.round(player.x)+'，Y '+Math.round(player.y)+'，高度 '+Math.round(player.z)+'。':$('live').textContent+'。当前使用图心预览，未显示真实玩家位置。');
+ if(!player){if(prev){$('tracker').hidden=true;draw()}return}
+ const s=2**z;
+ const recenter=follow&&!drag&&(!prev||Math.abs(cx-player.u)*s>W*.17||Math.abs(cy-player.v)*s>H*.17);
+ if(recenter){cx=player.u;cy=player.v}
+ if(recenter||!prev)draw();else if(!frame)syncTracker(false)
+}
+let pendingPoll=0,activePoll=null;
+async function poll(){
+ if(document.hidden||local||!+$('rate').value)return;
+ const ctl=activePoll=new AbortController(),timeout=setTimeout(()=>ctl.abort(),1800);
+ try{
+  const r=await fetch('/api/live',{signal:ctl.signal});if(!r.ok)throw Error();
+  const v=await r.json();if(activePoll===ctl)updateLive(v)
+ }catch{if(activePoll===ctl)updateLive({reason:'offline'})}
+ finally{
+  clearTimeout(timeout);
+  if(activePoll===ctl){activePoll=null;pendingPoll=setTimeout(poll,player?+$('rate').value:1200)}
+ }
+}
+function restartPoll(){
+ clearTimeout(pendingPoll);activePoll?.abort();activePoll=null;
+ if(local){$('rate').hidden=true;updateLive({reason:'file'});return}
+ if(!+$('rate').value){updateLive({reason:'paused'});return}
+ if(!document.hidden)poll()
+}
+document.addEventListener('visibilitychange',restartPoll);
+$('rate').onchange=()=>{try{localStorage.setItem('cn.rate',$('rate').value)}catch{}restartPoll()};
+try{if(localStorage.getItem('cn.rate')==='1000')$('rate').value='1000'}catch{}
+refresh();loadSlot(slot);restartPoll();
 </script></body></html>

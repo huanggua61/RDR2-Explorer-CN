@@ -7,8 +7,14 @@ ROOT = Path(__file__).resolve().parent
 LOCAL = Path(os.environ.get('LOCALAPPDATA',Path.home()))
 SOURCES = [('Explorer CN',LOCAL/'RDR2ExplorerCN'/'live.json'),
            ('Progress Map',LOCAL/'RDR2ProgressMap'/'live.json')]
+if os.name=='nt':
+    default_local=Path.home()/'AppData'/'Local'
+    if LOCAL!=default_local:
+        SOURCES += [(name,default_local/path.parent.name/path.name) for name,path in SOURCES]
 LOCK = threading.Lock()
 STORE = ROOT/'progress'
+if ROOT.name=='ExplorerCN-Lite' and (ROOT.parent/'ExplorerCN'/'server.py').is_file() and not STORE.exists():
+    STORE=ROOT.parent/'ExplorerCN'/'progress'
 
 def setup():
     folders=[]
@@ -120,9 +126,12 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError,ValueError):return self.send({},400)
     do_POST=do_GET
 
+class LocalServer(ThreadingHTTPServer):
+    allow_reuse_address = False
+
 def start():
     for port in range(8791,8811):
-        try: return ThreadingHTTPServer(('127.0.0.1',port),Handler)
+        try: return LocalServer(('127.0.0.1',port),Handler)
         except OSError:pass
     raise RuntimeError('Ports 8791-8810 busy')
 if __name__=='__main__':
