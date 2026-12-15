@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>荒野图志 · RDR2 Explorer CN · 省资源版</title><style>
+<title>荒野图志 · RDR2 Explorer CN · 1.2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e7dfc9;color:#2a302d;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;--green:#203c35;--red:#a23a28;--paper:#fffaf0;--gold:#dfbc7b;--edge:rgba(60,51,38,.22);--s:0 3px 14px #39250822}
 button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:0;background:none;border-radius:5px;padding:7px 10px;white-space:nowrap}button:hover,select:hover{background:#74634217}button.on,button.major{background:var(--green);color:white}button.major:hover{background:#345a4d}button:disabled{opacity:.5;cursor:default}svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1,h2{font-family:STSong,SimSun,serif}small{font-size:12px;color:#7b7260}b,strong{font-weight:600}input{border:1px solid var(--edge);border-radius:5px;background:#fffdf6;padding:9px;min-width:0}
 body{display:flex;height:100dvh;overflow:hidden}aside{background:#1e332f;color:#fbf5df;width:302px;display:flex;flex-direction:column;z-index:6;box-shadow:2px 0 17px #2d271928}aside header{padding:23px 21px 17px;border-bottom:1px solid #fff2}aside small{color:#b6c1b6}aside button:hover,aside select:hover{background:#fff1}aside select{background:#fff1;font-size:12px;padding:5px}option{color:#212e29;background:var(--paper)}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1}.brand{color:var(--gold);font:11px Georgia;letter-spacing:2.1px}h1{font-size:25px;line-height:1.35;letter-spacing:4px}#track{margin-top:21px}#count{font:600 18px Georgia;color:var(--gold)}.bar{background:#ffffff20;height:4px;margin:9px 0 16px}.bar div{background:var(--gold);height:4px;transition:width .3s}.tabs{display:flex;background:#132722;padding:3px;border-radius:6px}.tabs button{flex:1;font-size:13px}.tabs .on{background:#eddfbf;color:#20322b;font-weight:bold}
@@ -8,6 +8,9 @@ body{display:flex;height:100dvh;overflow:hidden}aside{background:#1e332f;color:#
 main{flex:1;position:relative;min-width:0;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}.paper{background:var(--paper);border:1px solid var(--edge);box-shadow:var(--s);border-radius:8px}.top{position:absolute;top:18px;left:20px;right:20px;display:flex;gap:12px;align-items:start;pointer-events:none}.top>*{pointer-events:auto}.search{position:relative;padding:3px 10px;width:min(342px,42%)}#q{background:none;border:none;outline:none;flex:1;width:50px}.search:focus-within{border-color:#527567}#results{position:absolute;top:50px;left:0;width:100%;max-height:55vh;overflow:auto;z-index:9;padding:5px}#results button{display:block;text-align:left;width:100%;white-space:normal}#results small{display:block}.status{margin-left:auto;padding:4px;gap:1px;font-size:13px}.status button{min-height:35px}#live:before{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;background:#b08041;margin-right:7px}#live.yes:before{background:#26955b;box-shadow:0 0 0 3px #40975620}.tools{position:absolute;top:85px;right:20px;display:flex;flex-direction:column;padding:3px}.tools button{border-radius:4px;width:38px;height:38px;padding:0;font-size:22px}.tools button+button{border-top:1px solid #0001}.layer{position:absolute;left:20px;bottom:31px;padding:4px;font-size:12px}.radar{position:absolute;right:20px;bottom:31px;width:277px;padding:11px 14px 10px}.radar h3{font-size:14px}.radar select{font-size:12px;padding:4px}.radar button{padding:4px 5px}.radar .near{width:100%;font-size:13px;display:flex;align-items:center;gap:7px;padding:8px 1px;border-top:1px solid #0001;border-radius:0;text-align:left}.near span{min-width:0;overflow:hidden;text-overflow:ellipsis}.near b{font:600 14px Georgia;color:#8e3923}.near small{width:26px;text-align:right}.radar p{padding:10px 0 3px;font-size:13px;color:#72664e}#sub{display:block;margin:3px 0 9px}.info{position:absolute;left:20px;bottom:90px;width:315px;max-width:90%;padding:16px 17px;z-index:3}.info h2{margin:5px 0 0;font-size:21px}.info input{width:100%;margin:12px 0 9px;font-size:13px}.info small{display:block}.info p{font-size:13px;margin-top:9px}.info .row button{font-size:13px}.x{font-size:20px;padding:0 6px}#meta{font-size:12px;color:#8b5637;font-weight:bold}#foot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;font-size:11px;background:#fcf6e5cc;padding:2px 10px;color:#5a5346;pointer-events:none}#toast{position:absolute;top:79px;left:50%;transform:translateX(-50%);padding:10px 17px;color:white;background:#1d332ff5;z-index:15;max-width:82%;border-radius:6px;box-shadow:var(--s)}dialog{border:1px solid var(--edge);color:inherit;max-width:min(94vw,510px);max-height:85vh;background:var(--paper);border-radius:10px;box-shadow:var(--s);padding:23px}dialog::backdrop{background:#17232066}dialog p{margin:13px 0}a{color:var(--green)}[hidden]{display:none!important}#openSide,#closeSide{display:none}
 @media(max-width:1050px){aside{width:248px}aside header{padding:16px 14px}.brand{letter-spacing:1px}.radar{width:231px}.info{width:284px}.top{gap:8px}.status button{padding:6px}.search{width:40%}.layer button{padding:7px}.top,.layer,.info{left:12px}.top,.tools,.radar{right:12px}}
 @media(max-width:900px){aside{position:absolute;top:0;bottom:0;width:min(90vw,300px);display:none}aside.open{display:flex}#openSide,#closeSide{display:block}#openSide{height:44px;font-size:18px}.search{width:auto;flex:1}.status{position:absolute;right:0;top:53px}.tools{top:128px}.info{bottom:79px}.info:not([hidden])~.radar{display:none}.radar{bottom:81px}.top{top:12px}#foot span:last-child{display:none}#foot{font-size:10px}.radar{max-height:43vh;overflow:auto}#results{width:100%}}
+
+#syncRow{margin-top:12px;font-size:13px;gap:4px}#syncRow label{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+#syncRow input{width:15px;height:15px;accent-color:#e4be7e;margin:0}#syncState{color:#e5c792;font-size:12px;padding:2px 0}
 </style><!--
 RDR2 Explorer CN — independent fan-made, offline story-mode utility. Not affiliated with Rockstar Games or the author of RDR2 Progress Map. No code or images from RDR2 Progress Map are included. Compatibility reference: https://github.com/mcallist3r/RDR2-Progress-Map
 Coordinates and point data:
@@ -74,7 +77,7 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <div class="row"><svg width="48" height="48" viewBox="0 0 50 50" fill="none" stroke="#dfbc7b" stroke-width="1.45"><circle cx="25" cy="25" r="22"/><path d="M5 33L19 13 27 25 33 17 46 33M13 22l5-1 2 3 3-5M8 36H41M19 40H31M32 10v5m-2-3h4"/></svg>
 <div class="grow"><div class="brand">RDR2 EXPLORER</div><h1>荒野图志</h1></div><select id="slot" aria-label="进度档案"></select><button id="closeSide">✕</button></div>
 <div id="track" class="row between"><span>收集进度</span><span><b id="count">0</b> <small>/ 623</small></span></div><div class="bar"><div id="fill"></div></div>
-<div class="tabs" id="filters"><button>全部</button><button>未完成</button><button>已完成</button></div></header>
+<div class="tabs" id="filters"><button>全部</button><button>未完成</button><button>已完成</button></div><div class="row between" id="syncRow"><label><input type="checkbox" id="auto">自动勾选</label><button id="syncState" title="查看同步说明">等待定位</button></div></header>
 <div class="row actions"><span class="grow">地图图层</span><button id="usual">常用</button><button id="all">全选</button><button id="none">清空</button></div>
 <div id="cats"></div>
 <footer class="row between"><button id="undo">↶ 撤销</button><button id="exp">导出</button><button id="imp">导入</button><button id="guide">使用说明</button><input id="file" type="file" accept=".json" hidden></footer></aside>
@@ -95,7 +98,9 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <dialog id="help"><div class="row between"><h2>荒野图志 · 使用说明</h2><button class="x" id="dismiss">×</button></div>
 <p>省资源模式每半秒读取一次坐标。跟随时，箭头在图中移动，接近中心区域边缘时地图才重新居中。隐藏页面会停止查询，恢复可见后自动继续。暂停仅停止网页读取，不会卸载游戏插件。</p><p id="diagnose"></p><div id="setup" style="padding:12px;background:#eee8d9;border-radius:6px;font-size:13px"></div><p><b>首次接入</b>　安装 <a target="_blank" rel="noopener noreferrer" href="https://www.dev-c.com/rdr2/scripthookrdr2/">Script Hook RDR2 与 ASI Loader</a>，再安装 <a target="_blank" rel="noopener noreferrer" href="https://github.com/Halen84/ScriptHookRDR2DotNet-V2/releases/tag/2.2.0">.NET V2 2.2.0</a>。把随包的 ExplorerCN.cs 放入游戏根目录的 scripts 文件夹。已有原版定位器可跳过 .NET 及脚本。</p><p><b>实时定位</b>　通过 Start.bat 启动，加载故事模式。已有 RDR2MapTracker 就能接入。没有插件时，按随包说明安装 ExplorerCN.cs 及其前置。进入线上前请移出所有模组。</p>
 <p><b>查看地图</b>　滚轮缩放，拖动平移，单击数字展开密集点。搜索支持中英文，选择结果会显示对应图层。离线路网只标示道路和铁路。可选高清底图会向 RDOMap 图源请求当前区域的图片。</p>
-<p><b>附近收集</b>　有定位时按玩家位置排序，断开时按地图中心估算。只列出已开启图层的未完成点，距离为水平直线。靠近仅提示，请在游戏内取得后再标记。按 Esc 关闭详情。</p>
+<p><b>自动勾选 · 测试版</b>　仅限离线故事模式。使用 .NET V2 的玩家把 ExplorerSync.cs 加到游戏根目录的 scripts，保留定位脚本，重启游戏。自动勾选只绑定一个地图档案，切换游戏存档前请先关闭，再在对应档案开启。暂停或隐藏页面时暂缓同步。</p>
+<p>按游戏记录匹配捕梦网、传奇鱼，以及可取得点位的骨骼、石刻、卡片、兰花、鳄鱼蛋和野外宝箱。草药需要背包数量增加且附近有唯一匹配点，可能漏记或误记。其余请手动标记。未完成视图会隐藏完成项，撤销或手动恢复后不会重复勾选。</p>
+<p><b>附近收集</b>　有定位时按玩家位置排序，断开时按地图中心估算。只列出已开启图层的未完成点，距离为水平直线。单纯靠近不会标记。按 Esc 关闭详情。</p>
 <p><b>进度</b>　手动选档，不读取游戏存档。623 个收集点按位置计数，兴趣地点和植物单独记录。草药数据来自线上地图，仅作参考。导入仅合并本程序导出的进度，已有备注优先。</p>
 <p id="storage"></p></dialog>
 <script>
@@ -109,8 +114,51 @@ let W,H,cx=116,cy=56,z=4.15,shown=new Set(usual),filter=1,slot=1,done=new Set(),
 const path=new Path2D(),rail=new Path2D();
 roads.forEach((part,i)=>part.forEach(line=>line.forEach(([x,y],j)=>(i===5?rail:path)[j?'lineTo':'moveTo'](x/1000,y/1000))));
 const counts=cn.map((_,k)=>pts.filter(p=>p[0]===k).length);
-const pref=()=>{try{localStorage.setItem('explorer.cn.ui1',JSON.stringify({cx,cy,z,slot,shown:[...shown],filter,showTowns,range:$('range').value}))}catch{}};
-try{let t=JSON.parse(localStorage.getItem('explorer.cn.ui1'));if(t){({cx,cy,z,slot,filter,showTowns}=t);shown=new Set(t.shown);$('range').value=t.range}}catch{}
+let initialized=false,ignored=new Set(),autoSlot=1,stamp=0,lastPref='',pendingSettings=null,saveTimer,tracking=true;
+const uiKey='explorer.cn.ui1';
+function pref(){
+ if(!initialized)return;
+ const data={cx,cy,z,slot,shown:[...shown],filter,showTowns,follow,details,fold:$('panel').hidden,range:$('range').value,rate:+$('rate').value,autoSlot,goal:goal?.[1]||null};
+ const text=JSON.stringify(data);if(lastPref===text)return;lastPref=text;
+ data.at=stamp=Math.max(Date.now(),stamp+1);
+ const body=JSON.stringify(data);
+ try{localStorage.setItem(uiKey,body)}catch{if(local)say('浏览器未允许保存设置')}
+ if(!local&&tracking){pendingSettings=body;clearTimeout(saveTimer);saveTimer=setTimeout(saveSettings,160)}
+}
+async function saveSettings(){
+ clearTimeout(saveTimer);if(!pendingSettings)return;
+ const body=pendingSettings;pendingSettings=null;
+ try{
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body});
+  if(!r.ok&&r.status!==409)throw Error()
+ }catch{say('设置未写入本地服务，请检查服务状态');if(!pendingSettings&&JSON.parse(body).at===stamp)pendingSettings=body}
+}
+async function init(){
+ $('side').inert=true;$('main').inert=true;
+ let t={},disk={},rate='500';
+ try{t=JSON.parse(localStorage.getItem(uiKey))||{};rate=localStorage.getItem('cn.rate')||rate}catch{}
+ if(!local){
+  try{const r=await fetch('/api/settings',{signal:AbortSignal.timeout(3500)});if(!r.ok)throw Error();disk=await r.json();if(disk.at&&!(t.at>disk.at))t=disk}
+  catch{tracking=false;say('未读取到设置文件，暂用浏览器记录。请检查本地服务。')}
+ }
+ if(Number.isSafeInteger(t.at))stamp=t.at;
+ if(Number.isFinite(t.cx)&&Number.isFinite(t.cy)){cx=t.cx;cy=t.cy;clamp()}
+ if(t.z>=1.2&&t.z<=8.5)z=+t.z;
+ if([0,1,2].includes(t.filter))filter=t.filter;
+ if(Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=5)slot=t.slot;
+ autoSlot=Number.isInteger(t.autoSlot)&&t.autoSlot>=0&&t.autoSlot<=5?t.autoSlot:slot;
+ if(Array.isArray(t.shown))shown=new Set(t.shown.filter(i=>Number.isInteger(i)&&i>=0&&i<cn.length));
+ showTowns=t.showTowns!==false;details=t.details===true;follow=t.follow===true;
+ $('panel').hidden=t.fold===true;$('fold').textContent=$('panel').hidden?'+':'−';
+ if(['200','500','1000','3000'].includes(String(t.range)))$('range').value=t.range;
+ if([0,500,1000].includes(+(t.rate??rate)))$('rate').value=+(t.rate??rate);
+ $('slot').value=slot;layers();await loadSlot(slot);
+ if(byId.has(t.goal)&&!done.has(t.goal))goal=byId.get(t.goal);
+ initialized=true;$('side').inert=false;$('main').inert=false;
+ refresh();restartPoll();checkSync();
+}
+addEventListener('pagehide',()=>{pref();saveSettings()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pref();saveSettings()}else if(initialized)checkSync()});
 function say(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3100)}
 function fmt(m){return m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m'}
 function distance(p,x,y){return Math.hypot(p[2]-x,p[3]-y)/scale}
@@ -150,28 +198,34 @@ for(let [k,a] of Object.entries({all:cn.map((_,i)=>i),none:[],usual}))$(k).oncli
 Array.from($('filters').children).forEach((el,i)=>el.onclick=()=>{filter=i;closeInfo();refresh()});
 function parse(d){
  if(!d||!Array.isArray(d.done)||typeof d.notes!=='object'||!d.notes||Array.isArray(d.notes)||!d.done.every(k=>byId.has(k))||!Object.entries(d.notes).every(([k,v])=>byId.has(k)&&typeof v==='string'&&v.length<=120))throw Error('进度格式无效');
- return {done:[...new Set(d.done)],notes:d.notes,v:d.v||0}
+ if(d.ignored!==undefined&&(!Array.isArray(d.ignored)||!d.ignored.every(k=>byId.has(k))))throw Error('忽略列表无效');
+ return {done:[...new Set(d.done)],notes:d.notes,v:d.v||0,ignored:d.ignored||[]}
 }
-function snapshot(){return {done:[...done],notes:{...notes},v:rev}}
+function snapshot(){return {done:[...done],notes:{...notes},v:rev,ignored:[...ignored]}}
 async function loadSlot(i){
  if(busy){$('slot').value=slot;return}busy=true;
  try{let data;
  if(local)data=JSON.parse(localStorage.getItem('cn.slot.'+i)||'{"done":[],"notes":{}}');
  else{let r=await fetch('/api/slot/'+i);if(!r.ok)throw Error();data=await r.json()}
- const d=parse(data);slot=i;done=new Set(d.done);notes=d.notes;rev=d.v;hist=[];goal=null;closeInfo();ready=true
+ const d=parse(data);epoch++;slot=i;setText('syncState','等待同步');done=new Set(d.done);ignored=new Set(d.ignored||[]);notes=d.notes;rev=d.v;hist=[];goal=null;closeInfo();ready=true
  }catch{say('档案读取失败，请检查进度文件和本地服务。已保留原记录。')}
- finally{$('slot').value=slot;busy=false;refresh()}
+ finally{$('slot').value=slot;busy=false;refresh();syncStatus()}
 }
-async function commit(d,msg,undo=false){
+async function commit(d,msg,undo=false,automatic=false){
  if(busy||!ready){say('档案尚未就绪');return}busy=true;
  let old=snapshot();d.v=rev;
+ const next=new Set(d.done);
+ d.ignored=[...new Set([...old.ignored,...(d.ignored||[]),...old.done.filter(id=>!next.has(id))])].filter(id=>!next.has(id));
  try{
  if(local){d.v++;localStorage.setItem('cn.slot.'+slot,JSON.stringify(d))}
  else{let r=await fetch('/api/slot/'+slot,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status);d.v=(await r.json()).v}
- done=new Set(d.done);notes=d.notes;rev=d.v;if(undo)hist.pop();else{hist.push(old);if(hist.length>40)hist.shift()}
- if(goal&&done.has(goal[1]))goal=null;closeInfo();say(msg)
+ done=new Set(d.done);ignored=new Set(d.ignored||[]);notes=d.notes;rev=d.v;if(undo)hist.pop();else{hist.push(old);if(hist.length>40)hist.shift()}
+ if(goal&&done.has(goal[1]))goal=null;
+ if(!automatic)closeInfo();
+ else if(selected){$('meta').textContent=cn[selected[0]]+'  /  '+(done.has(selected[1])?'已完成':'待收集');showDetail()}
+ say(msg)
  }catch(e){say(e.message==='409'?'档案已在其他窗口修改，请刷新后重试':'保存失败，原进度未改动，请检查本地服务或存储空间')}
- finally{busy=false;refresh()}
+ finally{busy=false;refresh();syncStatus()}
 }
 $('slot').onchange=e=>loadSlot(+e.target.value);
 function record(toggle){
@@ -182,7 +236,7 @@ $('mark').onclick=()=>record(true);$('save').onclick=()=>record(false);$('note')
 $('undo').onclick=()=>{if(hist.length)commit({...hist.at(-1)},'已撤销上一步',true)};
 $('exp').onclick=()=>{if(!ready)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...snapshot(),format:'ExplorerCN-1'})],{type:'application/json'}));a.download='ExplorerCN-'+slot+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4000000)throw Error();let d=parse(JSON.parse(await f.text()));if(confirm('将 '+d.done.length+' 条完成记录及备注合并至档案 '+slot+'？'))commit({done:[...new Set([...done,...d.done])],notes:{...d.notes,...notes}},'已合并，保留原有备注')}catch{say('请导入本程序导出的有效 JSON 文件')}};
+$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4000000)throw Error();let d=parse(JSON.parse(await f.text()));if(confirm('将 '+d.done.length+' 条完成记录及备注合并至档案 '+slot+'？'))commit({done:[...new Set([...done,...d.done])],ignored:d.ignored,notes:{...d.notes,...notes}},'已合并，保留原有备注')}catch{say('请导入本程序导出的有效 JSON 文件')}};
 const q=$('q'),results=$('results');
 function search(){
  let key=q.value.toLowerCase().trim();results.replaceChildren();results.hidden=!key;if(!key)return;
@@ -192,7 +246,7 @@ function search(){
  if(!arr.length)results.textContent='没有匹配的地点';if(arr.length>100)results.append('已显示前 100 项，请缩小搜索范围')
 }
 q.oninput=q.onfocus=search;q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('button')?.click()};
-$('close').onclick=closeInfo;$('target').onclick=()=>{goal=goal===selected?null:selected;closeInfo();draw()};
+$('close').onclick=closeInfo;$('target').onclick=()=>{goal=goal===selected?null:selected;closeInfo();pref();draw()};
 $('openSide').onclick=()=>$('side').classList.add('open');$('closeSide').onclick=()=>$('side').classList.remove('open');
 $('dismiss').onclick=()=>$('help').close();async function help(){
  $('help').showModal();$('setup').textContent=local?'请双击 Start.bat 启用定位和前置检查。':'正在检查插件…';
@@ -201,12 +255,12 @@ $('dismiss').onclick=()=>$('help').close();async function help(){
  let d=await(await fetch('/api/setup')).json();
  if(!d.found){$('setup').textContent='未自动识别游戏目录。若需检查，请设置 RDR2_DIR 指向 RDR2.exe 所在目录。';return}
  let arr=[['游戏',true],['Script Hook',d.hook],['ASI 加载器',d.loader]];
- if(d.tracker)arr.push(['原版定位器',true]);else arr.push(['.NET V2',d.net],['定位脚本',d.script]);
+ arr.push(['同步脚本',d.sync]);if(d.tracker)arr.push(['原版定位器',true]);else arr.push(['.NET V2',d.net],['定位脚本',d.script]);
  $('setup').textContent='文件检查（不代表加载成功）  '+arr.map(([k,v])=>(v?'✓ ':'缺少 ')+k).join('　')
  }catch{$('setup').textContent='无法检查，请确认本地服务仍在运行。'}
 }
-$('guide').onclick=$('live').onclick=help;
-$('storage').textContent=local?'当前为单文件模式。进度仅保存在当前浏览器，换到 Start.bat 前请先导出，再导入。':'当前为本地服务模式。进度自动保存在程序目录的 progress 文件夹。';
+$('syncState').onclick=$('guide').onclick=$('live').onclick=help;
+$('storage').textContent=local?'当前为单文件模式。进度仅保存在当前浏览器，换到 Start.bat 前请先导出，再导入。':'当前为本地服务模式。勾选、档案、底图、缩放、跟随和附近设置保存在 progress 文件夹。';
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){results.hidden=true;closeInfo();$('side').classList.remove('open')}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))results.hidden=true;if(!e.target.closest('aside,#openSide'))$('side').classList.remove('open')});
 const grouped=cn.map((_,k)=>pts.filter(p=>p[0]===k));
@@ -220,7 +274,7 @@ function background(s,ox,oy){
  const zoom=Math.max(2,Math.min(7,Math.ceil(z))),size=256*s/(2**zoom);
  for(let a=Math.max(0,Math.floor(-ox/size));a<Math.ceil((W-ox)/size)&&a*size<176*s;a++)for(let b=Math.max(0,Math.floor(-oy/size));b<Math.ceil((H-oy)/size)&&b*size<144*s;b++){
  let url='https://map-tiles.b-cdn.net/assets/rdr3/webp/detailed/'+zoom+'/'+a+'_'+b+'.webp',im=cache.get(url);
- if(!im){im=new Image();im.referrerPolicy='no-referrer';cache.set(url,im);im.onload=draw;im.onerror=()=>{if(details&&!tileFailed){tileFailed=true;details=false;layers();say('底图加载失败，已切回离线路网')}};im.src=url;if(cache.size>96)cache.delete(cache.keys().next().value)}
+ if(!im){im=new Image();im.referrerPolicy='no-referrer';cache.set(url,im);im.onload=draw;im.onerror=()=>{if(details&&!tileFailed){tileFailed=true;details=false;layers();pref();say('底图加载失败，已切回离线路网')}};im.src=url;if(cache.size>96)cache.delete(cache.keys().next().value)}
  if(im.naturalWidth)ctx.drawImage(im,ox+a*size,oy+b*size,size+.6,size+.6)
  }}
  ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';
@@ -298,9 +352,9 @@ $('plus').onclick=()=>zoom(.7);$('minus').onclick=()=>zoom(-.7);
 $('fit').onclick=()=>{follow=false;cx=89;cy=71;if(!$('panel').hidden)$('fold').click();z=Math.max(1.2,Math.log2(Math.min((W-65)/160,(H-112)/118)));closeInfo();pref()};
 $('home').onclick=()=>{follow=false;cx=108.3971;cy=53.602;z=4.8;closeInfo();pref()};
 function layers(){$('tiles').classList.toggle('on',details);$('roads').classList.toggle('on',!details);$('source').textContent=details?'RDOMap · RDR2Map.com · Rockstar Games':'Jean Ropke · IGN　/　故事模式';draw()}
-$('tiles').onclick=()=>{if(tileFailed)cache.clear();tileFailed=false;details=true;layers()};$('roads').onclick=()=>{details=false;layers()};
+$('tiles').onclick=()=>{if(tileFailed)cache.clear();tileFailed=false;details=true;layers();pref()};$('roads').onclick=()=>{details=false;layers();pref()};
 $('townBtn').onclick=()=>{showTowns=!showTowns;refresh()};
-$('range').onchange=()=>{pref();draw()};$('fold').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('fold').textContent=$('panel').hidden?'+':'−';draw()};
+$('range').onchange=()=>{pref();draw()};$('fold').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('fold').textContent=$('panel').hidden?'+':'−';pref();draw()};
 let lastRadar='';
 function radar(){
  if($('panel').hidden)return;
@@ -317,7 +371,7 @@ function radar(){
  for(let p of rows){let b=document.createElement('button');b.className='near';let n=document.createElement('span');n.className='grow';n.textContent=(p===goal?'⚑ ':'')+p[4];b.append(n);let num=document.createElement('b');num.textContent=fmt(distance(p,x,y));let dir=document.createElement('small');dir.textContent=bearing(p,x,y);b.append(num,dir);b.onclick=()=>choose(p);list.append(b)}
  if(!rows.length){let p=document.createElement('p');p.textContent=shown.size?'附近没有待收集点，可扩大范围。':'请先选择收集图层。';list.append(p)}
 }
-$('follow').onclick=()=>{if(!player){help();return}follow=!follow;if(follow){cx=player.u;cy=player.v;z=Math.max(z,5)}draw()};
+$('follow').onclick=()=>{if(!player){help();return}follow=!follow;if(follow){cx=player.u;cy=player.v;z=Math.max(z,5)}pref();draw()};
 
 function setText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
 let lastX=NaN,lastY=NaN,lastH=NaN,radarU=NaN,radarV=NaN;
@@ -343,7 +397,7 @@ function syncTracker(force){
  }
 }
 function updateLive(v){
- const prev=player;player=v.live?v:null;
+ const prev=player;player=v.live?v:null;if(!!prev!==!!player)checkSync();
  const msg={missing:'等待定位',stale:'定位已过期',invalid:'坐标无效',offline:'服务断开',file:'单文件模式',paused:'已暂停'};
  setText('live',player?'实时定位':msg[v.reason]||'等待定位');$('live').classList.toggle('yes',!!player);
  setText('diagnose',player?'已接入 '+v.source+'，X '+Math.round(player.x)+'，Y '+Math.round(player.y)+'，高度 '+Math.round(player.z)+'。':$('live').textContent+'。当前使用图心预览，未显示真实玩家位置。');
@@ -372,8 +426,38 @@ function restartPoll(){
  if(!+$('rate').value){updateLive({reason:'paused'});return}
  if(!document.hidden)poll()
 }
-document.addEventListener('visibilitychange',restartPoll);
-$('rate').onchange=()=>{try{localStorage.setItem('cn.rate',$('rate').value)}catch{}restartPoll()};
-try{if(localStorage.getItem('cn.rate')==='1000')$('rate').value='1000'}catch{}
-refresh();loadSlot(slot);restartPoll();
+document.addEventListener('visibilitychange',()=>{if(initialized)restartPoll()});
+$('rate').onchange=()=>{pref();restartPoll();checkSync()};
+let syncing=false,syncTimer=0,epoch=0;
+function syncStatus(){
+ $('auto').checked=slot===autoSlot;
+ $('auto').disabled=local||!ready||busy;
+ const msg=local?'需启动服务':slot!==autoSlot?'已关闭':!+$('rate').value?'已暂停':!player?'等待定位':'';
+ if(msg)setText('syncState',msg);
+ return !msg&&initialized&&!document.hidden&&ready&&!busy
+}
+$('auto').onchange=()=>{autoSlot=$('auto').checked?slot:0;epoch++;pref();checkSync()};
+async function checkSync(){
+ clearTimeout(syncTimer);syncTimer=0;
+ if(syncing)return;
+ syncTimer=setTimeout(checkSync,4000);
+ if(!syncStatus()||selected&&$('note').value!==(notes[selected[1]]||''))return;
+ const start=epoch,profile=slot;
+ syncing=true;
+ try{
+  const r=await fetch('/api/collected',{signal:AbortSignal.timeout(3000)});if(!r.ok)throw Error();
+  const data=await r.json();
+  if(profile!==slot||start!==epoch||!syncStatus())return;
+  if(data.state!=='ok'){
+   setText('syncState',({stale:'同步已中断',missing:'需安装同步脚本',waiting:'等待定位',invalid:'同步数据异常'})[data.state]||'等待同步');return
+  }
+  const ids=data.ids.filter(id=>byId.has(id)&&!done.has(id)&&!ignored.has(id));
+  setText('syncState',data.errors?'部分读取失败':!data.passes?'正在扫描':data.unmatched?'有 '+data.unmatched+' 项未匹配':'已连接');
+  if(!ids.length||selected&&$('note').value!==(notes[selected[1]]||''))return;
+  const d=snapshot();d.done.push(...ids);
+  await commit(d,ids.length===1?'已自动勾选 '+byId.get(ids[0])[4]+' · 可撤销':'已自动勾选 '+ids.length+' 项 · 可撤销',false,true)
+ }catch{if(start===epoch)setText('syncState','同步服务异常')}
+ finally{syncing=false;if(!syncTimer)syncTimer=setTimeout(checkSync,4000)}
+}
+init();
 </script></body></html>

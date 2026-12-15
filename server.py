@@ -13,7 +13,7 @@ if os.name=='nt':
         SOURCES += [(name,default_local/path.parent.name/path.name) for name,path in SOURCES]
 LOCK = threading.Lock()
 STORE = ROOT/'progress'
-if ROOT.name=='ExplorerCN-Lite' and (ROOT.parent/'ExplorerCN'/'server.py').is_file() and not STORE.exists():
+if ROOT.name in ('ExplorerCN-Lite','ExplorerCN-1.2') and (ROOT.parent/'ExplorerCN'/'server.py').is_file() and not STORE.exists():
     STORE=ROOT.parent/'ExplorerCN'/'progress'
 
 def setup():
@@ -40,7 +40,7 @@ def setup():
         tracker=exists('RDR2MapTracker.asi')
         net=exists('ScriptHookRDRNetAPI.dll') and any(base.glob('ScriptHook*Net*.asi'))
         script=exists('scripts/ExplorerCN.cs')
-        return dict(found=True,hook=hook,loader=loader,tracker=tracker,net=net,script=script)
+        return dict(found=True,hook=hook,loader=loader,tracker=tracker,net=net,script=script,sync=exists('scripts/ExplorerSync.cs'))
     return dict(found=False)
 
 def live(sources=None):
@@ -77,8 +77,68 @@ def validate(d):
     if not isinstance(d,dict) or type(d.get('v'))!=int or not isinstance(d.get('done'),list) or not isinstance(d.get('notes'),dict):
         raise ValueError()
     def valid(s):return isinstance(s,str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',s)
+    if not isinstance(d.get('ignored',[]),list) or not all(map(valid,d.get('ignored',[]))):raise ValueError()
     if not all(map(valid,d['done'])) or not all(valid(k) and type(v)==str and len(v)<=120 for k,v in d['notes'].items()):
         raise ValueError()
+
+def settings(d):
+    if not isinstance(d,dict):raise ValueError()
+    for key,lo,hi in [('cx',0,176),('cy',0,144),('z',1.2,8.5)]:
+        if type(d.get(key)) not in (float,int) or not lo<=d[key]<=hi:raise ValueError()
+    for key,valid in [('slot',range(1,6)),('filter',range(3)),('autoSlot',range(6)),('rate',(0,500,1000)),('at',range(1,10**15))]:
+        if type(d.get(key))!=int or d[key] not in valid:raise ValueError()
+    if d.get('range') not in ('200','500','1000','3000'):raise ValueError()
+    if any(type(d.get(key))!=bool for key in ('showTowns','details','follow','fold')):raise ValueError()
+    ids=d.get('shown')
+    if not isinstance(ids,list) or len(ids)>18 or any(type(i)!=int or not 0<=i<18 for i in ids) or len(set(ids))!=len(ids):raise ValueError()
+    if d.get('goal') is not None and (type(d['goal'])!=str or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',d['goal'])):raise ValueError()
+    return {key:d.get(key) for key in 'slot cx cy z shown filter range rate fold follow details showTowns goal autoSlot at'.split()}
+
+# Index in world coordinates. A passing player never triggers a completion.
+table=json.loads((ROOT/'lookup.json').read_text('utf8'))
+points={}
+for kind,pid,x,y in table['coords']:
+    key=(kind,pid.rsplit('-',1)[0] if kind==17 else None)
+    points.setdefault(key,[]).append((pid,x,y))
+
+def match(row):
+    if not isinstance(row,list) or len(row)!=4:return
+    k,i,x,y=row
+    if type(k)!=int or type(i)!=int or not 0<=i<512:return
+    if not all(type(n) in (int,float) and -10000<n<10000 for n in (x,y)):return
+    if k==1 and i<20:return table['dreams'][i]
+    if k==15 and 1<=i<=13:return table['fish'][i-1]
+    if k not in (0,2,4,5,6,8,17) or (x==0 and y==0):return
+    if k==17 and i>=len(table['plants']):return
+    candidates=points.get((k,table['plants'][i] if k==17 else None),())
+    radius={17:7,8:18,4:8,5:8}.get(k,12)
+    near=sorted((math.hypot(a-x,b-y),pid) for pid,a,b in candidates if abs(a-x)<=radius+2 and abs(b-y)<=radius+2)
+    if near and near[0][0]<=radius and (len(near)<2 or near[1][0]-near[0][0]>2):
+        return near[0][1]
+
+def collected():
+    state='missing'
+    for name,livepath in SOURCES:
+        if name!='Explorer CN':continue
+        f=livepath.with_name('collected.json')
+        try:
+            stat=f.stat()
+            if not -2<=time.time()-stat.st_mtime<=12:
+                state='stale'
+                continue
+            if not 0<stat.st_size<200000:raise ValueError()
+            d=json.loads(f.read_text('utf-8-sig'))
+            if not isinstance(d,dict) or d.get('schema')!=1 or any(type(d.get(k))!=int or d[k]<0 for k in ('passes','ts','errors')):raise ValueError()
+            if not -2<=time.time()-d['ts']/1000<=12:
+                state='stale'
+                continue
+            if not isinstance(d.get('rows'),list) or len(d['rows'])>3500:raise ValueError()
+            if not live()['live']:return {'state':'waiting'}
+            matches=[match(row) for row in d['rows']]
+            return dict(state='ok',ids=sorted(set(matches)-{None}),unmatched=matches.count(None),passes=d['passes'],errors=d['errors'])
+        except FileNotFoundError:pass
+        except (OSError,ValueError,OverflowError,RecursionError):state='invalid'
+    return {'state':state}
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -102,28 +162,36 @@ class Handler(BaseHTTPRequestHandler):
         if not post:
             if self.path in ('/','/Map.html'):return self.send((ROOT/'Map.html').read_bytes(),200,'text/html')
             if self.path=='/api/live':return self.send(live())
+            if self.path=='/api/collected':return self.send(collected())
             if self.path=='/api/setup':return self.send(setup())
         m=re.fullmatch(r'/api/slot/([1-5])',self.path)
-        if not m:return self.send({},404)
-        path=STORE/('slot-'+m[1]+'.json')
+        prefs=self.path=='/api/settings'
+        if not m and not prefs:return self.send({},404)
+        path=STORE/('settings.json' if prefs else 'slot-'+m[1]+'.json')
         with LOCK:
             try:
-                current=read_slot(path)
+                if prefs:
+                    current=settings(json.loads(path.read_text('utf8'))) if path.exists() else {}
+                else:current=read_slot(path)
                 if not post:return self.send(current)
                 if self.headers.get('Origin')!='http://'+host or self.headers.get('Content-Type')!='application/json':
                     return self.send({},403)
                 size=int(self.headers.get('Content-Length',0))
                 if not 0<size<=4_000_000: return self.send({},413)
                 d=json.loads(self.rfile.read(size))
-                validate(d)
-                if current['v']!=d['v']:return self.send({},409)
-                data={'v':d['v']+1,'done':d['done'],'notes':d['notes']}
+                if prefs:
+                    data=settings(d)
+                    if current.get('at',0)>data['at']:return self.send({},409)
+                else:
+                    validate(d)
+                    if current['v']!=d['v']:return self.send({},409)
+                    data={'v':d['v']+1,'done':d['done'],'notes':d['notes'],'ignored':d.get('ignored',current.get('ignored',[]))}
                 STORE.mkdir(exist_ok=True)
                 tmp=path.with_suffix('.tmp')
                 tmp.write_text(json.dumps(data,ensure_ascii=False),'utf8')
                 tmp.replace(path)
-                return self.send({'v':data['v']})
-            except (OSError,ValueError):return self.send({},400)
+                return self.send({'at':data['at']} if prefs else {'v':data['v']})
+            except (OSError,ValueError,OverflowError,RecursionError):return self.send({},400)
     do_POST=do_GET
 
 class LocalServer(ThreadingHTTPServer):
