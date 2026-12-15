@@ -1,0 +1,58 @@
+RDR2 Explorer CN — independent fan-made, offline story-mode utility. Not affiliated with Rockstar Games or the author of RDR2 Progress Map. No code or images from RDR2 Progress Map are included. Compatibility reference: https://github.com/mcallist3r/RDR2-Progress-Map
+Coordinates and point data:
+https://github.com/jeanropke/RDOMap (singleplayer.json @ 045696f81869cd6d7098915858e45b3298fd5bba, plants.json and fasttravels.json)
+Road and railway geometry:
+https://github.com/jeanropke/RDR2CollectorsMap/tree/68cb8a4049fde04c0d2f6038863356a1e0f4515e/data/geojson
+Unlicense for both Jean Ropke projects:
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+
+
+Additional point coordinates and labels:
+https://github.com/the0neWhoKnocks/red-dead-redemption-2-map/blob/77223796893256231effb7a472b3ac606b23ebec/public/markers.default.json
+Original point information credited to IGN (https://www.ign.com/maps/red-dead-redemption-2/world). All original materials belong to their respective owners. Only factual location data and short identifiers used here. 
+MIT License
+
+Copyright (c) 2020 the0neWhoKnocks
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and Rockstar Games, are not included. For personal reference only.
