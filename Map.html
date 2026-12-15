@@ -102,7 +102,7 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
  <select id="evGroup" aria-label="随机事件分类"><option value="-1">所有事件</option></select></div>
  <div class="row between"><label><input type="checkbox" id="evSafe">防剧透</label><select id="evAlert" aria-label="事件提醒距离"><option value="0">关闭提醒</option><option value="80">80 米提醒</option><option value="150">150 米提醒</option><option value="250">250 米提醒</option></select></div>
  <div class="row between"><label><input type="checkbox" id="evAuto">自动记录事件</label><button id="evLink" title="查看同步说明">等待定位</button></div>
- <div class="row between"><label><input type="checkbox" id="evHideSeen">隐藏已遇到</label><small id="seenCount"></small></div>
+ <div class="row between"><label><input type="checkbox" id="evFadeSeen">淡化已遇到</label><small id="seenCount"></small></div>
  <small id="evHint">按章节和地区粗筛，靠近只提醒。</small>
  <div class="row between evTitle"><b id="evCount"></b><small id="evSpots"></small></div>
  <div id="evList"></div>
@@ -135,7 +135,7 @@ Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and 
 <p>省资源模式每半秒读取一次坐标。跟随时，箭头在图中移动，接近中心区域边缘时地图才重新居中。隐藏页面会停止查询，恢复可见后自动继续。暂停仅停止网页读取，不会卸载游戏插件。</p><p id="diagnose"></p><div id="setup" style="padding:12px;background:#eee8d9;border-radius:6px;font-size:13px"></div><p><b>首次接入</b>　安装 <a target="_blank" rel="noopener noreferrer" href="https://www.dev-c.com/rdr2/scripthookrdr2/">Script Hook RDR2 与 ASI Loader</a>，再安装 <a target="_blank" rel="noopener noreferrer" href="https://github.com/Halen84/ScriptHookRDR2DotNet-V2/releases/tag/2.2.0">.NET V2 2.2.0</a>。把随包的 ExplorerCN.cs 放入游戏根目录的 scripts 文件夹。已有原版定位器可跳过 .NET 及脚本。</p><p><b>实时定位</b>　通过 Start.bat 启动，加载故事模式。已有 RDR2MapTracker 就能接入。没有插件时，按随包说明安装 ExplorerCN.cs 及其前置。进入线上前请移出所有模组。</p>
 <p><b>自动记录事件 · 测试版</b>　把 ExplorerEvents.cs 放到游戏的 scripts 目录，在离线故事模式加载。请保留定位和收集脚本。事件页可单独指定一个档案。换游戏存档前请关闭自动记录，进入对应进度后再开启。</p>
 <p>定位只筛选附近的候选点。游戏触发事件，且连续确认同一事件脚本时，自动勾选“已遇到”。检测到游戏首次完成事件总数同步增加 1 时，尝试更新为“已完成”。这是按时间推断，不保证每次准确。重复、过短或多个事件重叠时可能漏记。没有完成证据时保留“已遇到”。</p>
-<p>“未完成”下默认隐藏已遇到的点，取消“隐藏已遇到”或选“全部”即可查看。事件详情可手动更正、标为已错过或可重复。手动状态和撤销优先，重新选择“未触发”可等待下一次。按事件类型共用记录与备注，不回溯安装前的历史。</p>
+<p>“全部”和“未完成”中，已遇到的事件会淡化显示，仍可点击。取消“淡化已遇到”即可恢复正常亮度。事件详情可手动更正、标为已错过或可重复。手动状态和撤销优先，重新选择“未触发”可等待下一次。按事件类型共用记录与备注，不回溯安装前的历史。</p>
 <p><b>随机事件</b>　大陆 111 类，855 处候选位置。彩色菱形标记可能出现的位置，虚线圈仅示意搜索范围。可切换“只看事件”，从列表跳到最近一处。筛选按可探索地区和已知限制估算，第 5 章仅指回到大陆后，不含瓜玛，多个章节可能共享同一批候选点。游戏进度、时间和前序选择仍可能影响触发。提醒仅在地图可见且有实时定位时出现。</p>
 <p>同一类型共用完成记录和备注。“可重复”是自己保留的重访标记，仍显示在未完成中。事件和收集物的自动记录独立开启。防剧透默认折叠事件结果，点开可单独查看。</p><p><b>查看地图</b>　滚轮缩放，拖动平移，单击数字展开密集点。搜索支持中英文，选择结果会显示对应图层。离线路网只标示道路和铁路。可选高清底图会向 RDOMap 图源请求当前区域的图片。</p>
 <p><b>自动勾选 · 测试版</b>　仅限离线故事模式。使用 .NET V2 的玩家把 ExplorerSync.cs 加到游戏根目录的 scripts，保留定位脚本，重启游戏。自动勾选只绑定一个地图档案，切换游戏存档前请先关闭，再在对应档案开启。暂停或隐藏页面时暂缓同步。</p>
@@ -178,7 +178,7 @@ function updateEventPanel(){
  $('goCollect').classList.toggle('on',!ev.view);
  $('evOn').checked=ev.on;$('evOnly').checked=ev.only;$('evSafe').checked=ev.safe;
  $('evCh').value=ev.ch;$('evGroup').value=ev.group;$('evAlert').value=ev.alert;
- $('evHideSeen').checked=ev.hideSeen;evStatus();
+ $('evFadeSeen').checked=ev.hideSeen;evStatus();
  const seen=Object.values(events).filter(x=>x.state===3||x.state===1).length;
  setText('seenCount','已遇 '+seen+' 类');
  const completed=Object.values(events).filter(x=>x.state===1).length;
@@ -187,7 +187,7 @@ function updateEventPanel(){
  const signature=JSON.stringify([ev.ch,ev.group,events,filter,ev.on,ev.hideSeen]);if(priorList===signature)return;priorList=signature;
  const buckets=new Map();let count=0;
  for(const p of evPts){
-  if(eventHidden(p)||!eligible(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
+  if(!eligible(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
   if(!buckets.has(p[6]))buckets.set(p[6],[]);
   buckets.get(p[6]).push(p);count++
  }
@@ -232,7 +232,7 @@ function eventAlert(){
  const now=Date.now();if(now-lastAlert<12000||!$('toast').hidden)return;
  let nearest=null,dist=ev.alert;
  for(const p of evVisible){
-  if(eventHidden(p)||isDone(p)||(alerts.get(p[6])||0)>now)continue;
+  if(skipSeenReminder(p)||isDone(p)||(alerts.get(p[6])||0)>now)continue;
   const d=distance(p,player.u,player.v);if(d<=dist){nearest=p;dist=d}
  }
  if(nearest){
@@ -283,10 +283,11 @@ $('evAuto').onchange=()=>{
  pref();readEvents()
 };
 $('evLink').onclick=()=>help();
-$('evHideSeen').onchange=()=>{ev.hideSeen=$('evHideSeen').checked;closeInfo();refresh()};
-function eventHidden(p){
- return isEv(p)&&filter===1&&ev.hideSeen&&statusOf(p)===3
-}
+$('evFadeSeen').onchange=()=>{ev.hideSeen=$('evFadeSeen').checked;refresh()};
+// Keep the 1.4 settings key so existing preferences work with an already running server.
+const seenOpacity=0.30;
+function fadedEvent(p){return ev.hideSeen&&isEv(p)&&statusOf(p)===3}
+function skipSeenReminder(p){return filter===1&&fadedEvent(p)}
 function eventCaption(){
  if(!isEv(selected))return;
  const p=selected;
@@ -392,7 +393,7 @@ function showDetail(){
 function closeInfo(){selected=null;$('info').hidden=true;draw()}
 function choose(p,focus=true){
  if(!ready)return;
- selected=p;if(eventHidden(p))filter=0;if(isEv(p)){ev.on=true;ev.view=true}else{shown.add(p[0]);ev.only=false}if((filter===1&&isDone(p))||(filter===2&&!isDone(p)))filter=0;
+ selected=p;if(isEv(p)){ev.on=true;ev.view=true}else{shown.add(p[0]);ev.only=false}if((filter===1&&isDone(p))||(filter===2&&!isDone(p)))filter=0;
  if(focus){follow=false;cx=p[2];cy=p[3];z=Math.max(z,isEv(p)?6:5.5)}
  $('info').hidden=false;$('meta').textContent=cn[p[0]]+'  /  '+(isDone(p)?'已完成':'待收集');
  $('name').textContent=p[4];$('en').textContent=p[5];$('note').value=noteOf(p);showEvent(p);showDetail();refresh()
@@ -521,9 +522,11 @@ function pin(p,x,y){
  let k=p[0],ok=isDone(p),r=(k===17&&z<5.8?5:11);
  if(selected===p||goal===p)circle(x,y,17,'#fbe5b3bb','#96371f',2);
  if(isEv(p)){
+  ctx.save();
+  if(fadedEvent(p))ctx.globalAlpha*=seenOpacity;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=ok?'#737464':inks[family(p)];ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.6;
   ctx.fillRect(-9,-9,18,18);ctx.strokeRect(-9,-9,18,18);ctx.restore();
-  label(ok||statusOf(p)===3?'✓':statusOf(p)===4?'×':statusOf(p)===2?'↻':'!',x,y+.6,'bold 16px Georgia','#fffdf6',null);return
+  label(ok||statusOf(p)===3?'✓':statusOf(p)===4?'×':statusOf(p)===2?'↻':'!',x,y+.6,'bold 16px Georgia','#fffdf6',null);ctx.restore();return
  }
  circle(x+.6,y+1.8,r+1,'#301d162c');circle(x,y,r,ok?'#696f66':col[k],'#fffaeb');
  if(r>6){ctx.save();ctx.translate(x-7.6,y-7.6);ctx.scale(.64,.64);ctx.lineWidth=2.3;ctx.strokeStyle='white';ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(ok?new Path2D('M3 13L9 19L21 5'):shapes[k]);ctx.restore()}
@@ -537,14 +540,20 @@ function paint(){
  if(isEv(selected)){ctx.save();ctx.setLineDash([5,5]);circle(ox+selected[2]*s,oy+selected[3]*s,60*scale*s,'#a9641e0a',inks[family(selected)],1.3);ctx.restore()}
  const buckets=new Map(),cell=z<4?38:z<5?30:z<6?23:z<7.7?16:0;
  for(let p of visiblePts){
- if(eventHidden(p)||filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
+ if(filter===1&&isDone(p)||filter===2&&!isDone(p))continue;
  let x=ox+p[2]*s,y=oy+p[3]*s;if(x< -16||x>W+16||y< -16||y>H+16)continue;
  let id=!cell||p===selected||p===goal?p[1]:Math.floor(p[2]*s/cell)+','+Math.floor(p[3]*s/cell);
  let group=buckets.get(id);if(!group)buckets.set(id,group={x:0,y:0,ps:[]});group.x+=x;group.y+=y;group.ps.push(p)}
  for(let b of buckets.values()){
  let n=b.ps.length,x=b.x/n,y=b.y/n;b.x=x;b.y=y;hits.push(b);
- if(n===1)pin(b.ps[0],x,y);
- else{circle(x,y,14,'#f7efd9','#574e3c',1.4);circle(x,y,11,'#324b42');label(String(n),x,y+.8,'bold 13px Georgia','white',null)}
+ if(n===1){
+  // The selected pin is drawn above town labels. Keep one hit target and one draw.
+  if(b.ps[0]!==selected)pin(b.ps[0],x,y)
+ }else{
+  ctx.save();
+  if(b.ps.every(fadedEvent))ctx.globalAlpha*=seenOpacity;
+  circle(x,y,14,'#f7efd9','#574e3c',1.4);circle(x,y,11,'#324b42');label(String(n),x,y+.8,'bold 13px Georgia','white',null);ctx.restore()
+ }
  }
  if(showTowns)for(let [name,eng,a,b] of towns){
  let x=ox+a*s,y=oy+b*s;if(x< -20||x>W+20||y<0||y>H+20)continue;
@@ -596,7 +605,7 @@ function radar(){
  let [x,y]=reference(),a=[],range=+$('range').value*scale,rr=range*range;
  for(const p of visiblePts){
   const dx=p[2]-x,dy=p[3]-y;
-  if(Math.abs(dx)<=range&&Math.abs(dy)<=range&&dx*dx+dy*dy<=rr&&!eventHidden(p)&&!isDone(p))a.push(p)
+  if(Math.abs(dx)<=range&&Math.abs(dy)<=range&&dx*dx+dy*dy<=rr&&!skipSeenReminder(p)&&!isDone(p))a.push(p)
  }
  a.sort((p,q)=>((p[2]-x)**2+(p[3]-y)**2)-((q[2]-x)**2+(q[3]-y)**2));
  if($('list').matches(':active'))return;let start=player?'玩家周边':'图心预览',rows=goal?[goal,...a.filter(p=>p!==goal).slice(0,4)]:a.slice(0,5);
