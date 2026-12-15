@@ -13,8 +13,12 @@ if os.name=='nt':
         SOURCES += [(name,default_local/path.parent.name/path.name) for name,path in SOURCES]
 LOCK = threading.Lock()
 STORE = ROOT/'progress'
-if ROOT.name in ('ExplorerCN-Lite','ExplorerCN-1.2') and (ROOT.parent/'ExplorerCN'/'server.py').is_file() and not STORE.exists():
-    STORE=ROOT.parent/'ExplorerCN'/'progress'
+if not STORE.exists():
+    for sibling in ['ExplorerCN-1.2','ExplorerCN-Lite','ExplorerCN']:
+        candidate=ROOT.parent/sibling
+        if (candidate/'server.py').is_file() and (candidate/'progress').is_dir():
+            STORE=candidate/'progress'
+            break
 
 def setup():
     folders=[]
@@ -73,9 +77,16 @@ def read_slot(path):
     validate(d)
     return d
 
+EVENT_KEYS=set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '24', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '48', '49', '50', '51', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85', '86', '87', '88', '89', '90', '91', '92', '95', '96', '97', '98', '99', '100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '113', '114', '115', '116', '117', '118', '119'])
+
 def validate(d):
     if not isinstance(d,dict) or type(d.get('v'))!=int or not isinstance(d.get('done'),list) or not isinstance(d.get('notes'),dict):
         raise ValueError()
+    records=d.get('events',{})
+    if not isinstance(records,dict):raise ValueError()
+    for key,rec in records.items():
+        if key not in EVENT_KEYS or not isinstance(rec,dict) or set(rec)!={'state','note'}:raise ValueError()
+        if type(rec['state'])!=int or rec['state'] not in (0,1,2) or type(rec['note'])!=str or len(rec['note'])>120:raise ValueError()
     def valid(s):return isinstance(s,str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',s)
     if not isinstance(d.get('ignored',[]),list) or not all(map(valid,d.get('ignored',[]))):raise ValueError()
     if not all(map(valid,d['done'])) or not all(valid(k) and type(v)==str and len(v)<=120 for k,v in d['notes'].items()):
@@ -92,7 +103,12 @@ def settings(d):
     ids=d.get('shown')
     if not isinstance(ids,list) or len(ids)>18 or any(type(i)!=int or not 0<=i<18 for i in ids) or len(set(ids))!=len(ids):raise ValueError()
     if d.get('goal') is not None and (type(d['goal'])!=str or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',d['goal'])):raise ValueError()
-    return {key:d.get(key) for key in 'slot cx cy z shown filter range rate fold follow details showTowns goal autoSlot at'.split()}
+    if 'ev' in d:
+        ev=d['ev']
+        if type(ev)!=dict or set(ev)!={'on','safe','only','view','alert','group','ch'}:raise ValueError()
+        if any(type(ev[key])!=bool for key in ('on','safe','only','view')):raise ValueError()
+        if any(type(ev[key])!=int or ev[key] not in allowed for key,allowed in [('ch',range(8)),('group',range(-1,5)),('alert',(0,80,150,250))]):raise ValueError()
+    return {key:d.get(key) for key in 'slot cx cy z shown filter range rate fold follow details showTowns goal autoSlot at'.split()} | ({'ev':d['ev']} if 'ev' in d else {})
 
 # Index in world coordinates. A passing player never triggers a completion.
 table=json.loads((ROOT/'lookup.json').read_text('utf8'))
@@ -181,11 +197,12 @@ class Handler(BaseHTTPRequestHandler):
                 d=json.loads(self.rfile.read(size))
                 if prefs:
                     data=settings(d)
+                    if 'ev' in current and 'ev' not in data:data['ev']=current['ev']
                     if current.get('at',0)>data['at']:return self.send({},409)
                 else:
                     validate(d)
                     if current['v']!=d['v']:return self.send({},409)
-                    data={'v':d['v']+1,'done':d['done'],'notes':d['notes'],'ignored':d.get('ignored',current.get('ignored',[]))}
+                    data={'events':d.get('events',current.get('events',{})),'v':d['v']+1,'done':d['done'],'notes':d['notes'],'ignored':d.get('ignored',current.get('ignored',[]))}
                 STORE.mkdir(exist_ok=True)
                 tmp=path.with_suffix('.tmp')
                 tmp.write_text(json.dumps(data,ensure_ascii=False),'utf8')

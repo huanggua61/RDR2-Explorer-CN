@@ -56,3 +56,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Optional external detailed tiles from RDOMap CDN, attributed to RDR2Map.com and Rockstar Games, are not included. For personal reference only.
+
+1.3 reference sources (coordinates and guide facts only; no third-party scripts included):
+Story-mode event coordinates, type labels and candidate locations
+https://github.com/JayKoZa/RDR2-Decompiled-Scripts/blob/master/script_rel/init_all_sp.c
+Candidate sites filtered to the mainland, deduplicated within an event, excluding unverified entries and camp triggers.
+Encounter and collectible reference reading:
+https://www.rdr2.org/guides/red-dead-redemption-2-chance-encounters-guide/
+https://www.rdr2.org/guides/red-dead-redemption-2-chance-encounters-guide/2/
+https://www.rdr2.org/guides/red-dead-redemption-2-chance-encounters-guide/3/
+https://www.rdr2.org/guides/secret-hats-locations-guide/
+https://www.rdr2.org/guides/herbs-and-orchids-guide/
+https://www.powerpyx.com/red-dead-redemption-2-all-rock-carving-locations/
+https://www.powerpyx.com/red-dead-redemption-2-all-dinosaur-bones-locations/
+https://www.powerpyx.com/red-dead-redemption-2-all-dreamcatchers-locations/
+https://www.powerpyx.com/red-dead-redemption-2-all-grave-locations/
+https://www.powerpyx.com/red-dead-redemption-2-all-cigarette-card-locations/
+https://www.powerpyx.com/red-dead-redemption-2-treasure-map-locations-solutions/
+https://www.powerpyx.com/red-dead-redemption-2-legendary-animals-locations/
+https://gamenavi.net/red-dead-redemption-2/guides/legendary-fish/
+https://rdr2.mgame.gg/guides/treasure-maps
+https://progressbar.gg/rdr2/guides/dinosaur-bones/
+https://schwobygames.com/RDR2/exotics.html
